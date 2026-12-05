@@ -104,5 +104,9 @@
     ],
     "spots": true
   },
-  "updated": "2026-11-25T07:45:40.691Z"
+  "kit": {
+    "enabled": true,
+    "massing": true
+  },
+  "updated": "2026-12-05T09:28:20.113Z"
 }
