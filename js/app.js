@@ -8,7 +8,7 @@
   const CFG = await SSMConfig.load();
   if (CFG._preview) $('#notice').insertAdjacentHTML('beforeend', '<p class="nb prev"><b>Preview</b> of the settings on the admin page (not yet published). Students do not see this.</p>');
   if (CFG.site.notice) $('#notice').insertAdjacentHTML('beforeend', `<p class="nb">${AW.esc(CFG.site.notice)}</p>`);
-  const PRODS = ['print', 'laser', 'map'].filter(p => CFG[p === 'map' ? 'plan' : p].enabled);
+  const PRODS = ['print', 'laser', 'map', 'kit'].filter(p => CFG[p === 'map' ? 'plan' : p].enabled);
   if (!CFG.site.open || !PRODS.length) {
     document.querySelector('.tool').innerHTML = `<div class="closed"><h2>Closed for now</h2><p>${AW.esc(CFG.site.closedMessage)}</p></div>`;
     return;
@@ -20,8 +20,8 @@
   // ---------------------------------------------------------------- state
   const pick = (all, allowed) => { const a = all.filter(v => allowed.map(Number).includes(+v)); return a.length ? a : all.slice(0, 1); };
   const GROUNDS = pick(SSMConfig.ALL.squares, CFG.squares);
-  const SCALES = { print: pick(SSMConfig.ALL.printScales, CFG.print.scales), laser: pick(SSMConfig.ALL.laserScales, CFG.laser.scales), map: pick(SSMConfig.ALL.planScales, CFG.plan.scales) };
-  const S = { name: '', g: 100, cx: MJ.centre[0] - X0, cy: MJ.centre[1] - Y0, p: 'print', scale: { print: 500, laser: 500, map: 500 } };
+  const SCALES = { print: pick(SSMConfig.ALL.printScales, CFG.print.scales), laser: pick(SSMConfig.ALL.laserScales, CFG.laser.scales), map: pick(SSMConfig.ALL.planScales, CFG.plan.scales), kit: [1] };
+  const S = { name: '', g: 100, cx: MJ.centre[0] - X0, cy: MJ.centre[1] - Y0, p: 'print', scale: { print: 500, laser: 500, map: 500, kit: 1 } };
   try { const s = JSON.parse(localStorage.getItem('ssm-state') || '{}'); Object.assign(S, s, { scale: Object.assign(S.scale, s.scale || {}) }); } catch (e) { }
   if (!GROUNDS.includes(+S.g)) S.g = GROUNDS.includes(+CFG.squareDefault) ? +CFG.squareDefault : GROUNDS[Math.floor(GROUNDS.length / 2)];
   if (!PRODS.includes(S.p)) S.p = PRODS[0];
@@ -29,6 +29,8 @@
   const hide = (sel, off) => document.querySelectorAll(sel).forEach(el => { (el.closest('label') || el).hidden = off; });
   const keepOpts = (sel, allowed) => { const s = $(sel), keep = [...s.options].filter(o => allowed.map(String).includes(o.value)); if (!keep.length) return; const v = s.value; [...s.options].forEach(o => { if (!keep.includes(o)) o.remove(); }); s.value = keep.some(o => o.value === v) ? v : keep[0].value; };
   document.querySelectorAll('[data-p]').forEach(b => { b.hidden = !PRODS.includes(b.dataset.p); });
+  // 3D site kit (beta): massing only if the admin page allows it
+  if (!CFG.kit.massing) { $('#kMassRow').hidden = true; $('#kMass').checked = false; }
   if (PRODS.length === 1) document.querySelector('[aria-label="What to make"]').hidden = true;
   const TABLE = CFG.heightsTable !== false;
   hide('#vBld', !CFG.view.buildings); if (!CFG.view.buildings) $('#vBld').checked = false;
@@ -127,7 +129,8 @@
     document.querySelectorAll('[data-p]').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === p));
     document.querySelectorAll('[data-for]').forEach(g => { g.hidden = g.dataset.for !== p; });
     $('#scale').innerHTML = SCALES[p].map(s => `<option value="${s}">1:${fmtN(s)}</option>`).join('');
-    if (!SCALES[p].includes(+S.scale[p])) S.scale[p] = 500;
+    if (!SCALES[p].includes(+S.scale[p])) S.scale[p] = SCALES[p].includes(500) ? 500 : SCALES[p][0];
+    $('#scale').closest('label').hidden = p === 'kit';
     $('#scale').value = S.scale[p]; save(); summary(); $('#dl').innerHTML = ''; st('');
   }
   document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => product(b.dataset.p));
@@ -174,6 +177,8 @@
         : `${fmtN(mm)} mm square at 1:${fmtN(sc)}. Each ${b} mm layer is ${fmtN(lm, 2)} m of ground.`;
       const [sw, sh] = $('#sheet').value.split('x').map(Number);
       if (mm > Math.max(sw, sh) - 16) { ok = false; t += ` The square is bigger than the sheet: choose a smaller scale, a smaller square or a bigger sheet.`; }
+    } else if (S.p === 'kit') {
+      t = `${fmtN(q.g)} m square at full size (1:1, metres), ground every ${q.g <= 125 ? 1 : q.g <= 250 ? 2 : 4} m, for CAD (DXF) and as GLB.`;
     } else {
       const p = Outputs.paperFor(mm);
       if (!p) { ok = false; t = `${fmtN(mm)} mm at 1:${fmtN(sc)} is too big for A0. Choose a smaller scale or square.`; }
@@ -356,11 +361,28 @@
     st(`Contour plan at 1:${fmtN(o.scale)} on ${m.paper}, ${fmtN(m.G.size, 1)} m square${o.numbers ? `, ${m.list.length} numbered buildings${m.nEst ? ` (${m.nEst} with estimated heights)` : ''}` : ''}.`);
     showSVG(m.svg);
   }
+  async function makeKit() {
+    const o = Object.assign(base(), { tag: tag().replace(/_1-1$/, ''), massing: CFG.kit.massing && $('#kMass').checked });
+    const r = await SiteKit.make(o, prog);
+    $('#dl').innerHTML = ''; link(o.tag + '_3D_site_kit.zip', r.blob, 'Download the site kit (ZIP: DXF, GLB, README)');
+    st(`Site kit: ${fmtN(o.sq.g)} m square, ground every ${r.step} m, ${fmtN(r.nB)} footprints${o.massing ? ' with block massing' : ''}, ${fmtN(r.nTri)} faces. Model your proposal on it without moving it, then export it as GLB.`);
+    if (outGroup && outGroup !== 'svg') { scene.remove(outGroup); dispose(outGroup); }
+    outGroup = new THREE.Group();
+    const mat = { GROUND: new THREE.MeshLambertMaterial({ color: 0xa3a596, side: THREE.DoubleSide }), FOOTPRINT: new THREE.MeshLambertMaterial({ color: 0x5a554e, side: THREE.DoubleSide }), MASSING: new THREE.MeshLambertMaterial({ color: 0xe2ded6, side: THREE.DoubleSide }) };
+    const { lo } = SiteData.groundRange(DATA, o.sq);
+    r.meshes.forEach(m => {
+      const pos = []; m.F.forEach(f => { const t = f.length === 4 ? [f[0], f[1], f[2], f[0], f[2], f[3]] : f; t.forEach(k => pos.push(m.P[k * 3] - o.sq.x0, m.P[k * 3 + 1] - o.sq.y0, m.P[k * 3 + 2] - lo)); });
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals();
+      outGroup.add(new THREE.Mesh(g, mat[m.name]));
+    });
+    scene.add(outGroup); $('[data-v="out"]').disabled = false; setView('out');
+    $('#vTag').className = 'tag'; $('#vTag').textContent = `3D site kit (beta): ${fmtN(o.sq.g)} m square at full size`;
+  }
   let busy = false;
   $('#make').onclick = async () => {
     if (busy || !summary()) return;
     busy = true; document.querySelector('.panel').inert = true; $('#make').disabled = true; $('#dl').innerHTML = '';
-    try { await (S.p === 'print' ? makePrint() : S.p === 'laser' ? makeLaser() : makeMap()); }
+    try { await (S.p === 'print' ? makePrint() : S.p === 'laser' ? makeLaser() : S.p === 'kit' ? makeKit() : makeMap()); }
     catch (e) { console.error(e); st('Could not make it: ' + e.message, true); }
     finally { busy = false; document.querySelector('.panel').inert = false; $('#make').disabled = false; $('#prog').hidden = true; summary(); }
   };

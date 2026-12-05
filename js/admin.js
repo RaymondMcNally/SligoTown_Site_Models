@@ -44,7 +44,7 @@
   // things that would leave students stuck
   function problems(c) {
     const p = [];
-    if (c.site.open && !c.print.enabled && !c.laser.enabled && !c.plan.enabled) p.push('No tools are available: the site will show the closed message.');
+    if (c.site.open && !c.print.enabled && !c.laser.enabled && !c.plan.enabled && !c.kit.enabled) p.push('No tools are available: the site will show the closed message.');
     if (!c.squares.length) p.push('Choose at least one square size.');
     if (c.print.enabled && !c.print.scales.length) p.push('3D print: choose at least one scale.');
     if (c.laser.enabled) { if (!c.laser.scales.length) p.push('Laser: choose at least one scale.'); if (!c.laser.kinds.length) p.push('Laser: choose at least one kind of kit.'); if (!c.laser.boards.length) p.push('Laser: choose at least one board.'); if (!c.laser.sheets.length) p.push('Laser: choose at least one sheet size.'); }
