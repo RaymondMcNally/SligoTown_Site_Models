@@ -106,3 +106,4 @@ footer.foot .wrap { display: flex; gap: 24px; flex-wrap: wrap; justify-content: 
   section { padding: 40px 0 }
   .hero .wrap { padding-top: 70px }
 }
+.beta { font: 600 10px/1 var(--f-body); text-transform: uppercase; letter-spacing: .06em; background: #e08a5c; color: #fff; padding: 2px 5px; border-radius: 3px; vertical-align: 2px; margin-left: 4px }

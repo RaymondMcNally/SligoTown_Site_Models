@@ -23,7 +23,9 @@
     squares: ALL.squares.slice(), squareDefault: 100,
     print: { enabled: true, scales: ALL.printScales.slice(), marks: ALL.marks.slice(), platforms: true, exaggeration: true, roadsWater: true, maxTiles: 4 },
     laser: { enabled: true, scales: ALL.laserScales.slice(), kinds: ALL.kinds.slice(), platforms: true, engrave: true, boards: ALL.boards.slice(), sheets: ALL.sheets.slice() },
-    plan: { enabled: true, scales: ALL.planScales.slice(), intervals: ALL.intervals.slice(), formats: ALL.formats.slice(), spots: true }
+    plan: { enabled: true, scales: ALL.planScales.slice(), intervals: ALL.intervals.slice(), formats: ALL.formats.slice(), spots: true },
+    // 3D site kit (beta): off unless switched on in the admin page
+    kit: { enabled: false, massing: false }
   };
   const clone = o => JSON.parse(JSON.stringify(o));
   // defaults, overwritten key by key by what is in the file (objects merged, arrays and values replaced)

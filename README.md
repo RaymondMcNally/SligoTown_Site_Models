@@ -75,6 +75,17 @@ Scales: print 1:200, 1:250, 1:500, 1:1000, 1:1250 and 1:2500. Laser 1:200 to 1:1
   ```
   Buildings without surveyed heights (3,166) take the corrected model height from As Water Arrives: the OPW lidar DSM capped for small footprints, or a default for sheds. They are flagged *estimated*. Their ground level is the median DTM level at the footprint's corners and centre.
 
+## 3D site kit (beta)
+
+Off by default: switch it on in `admin.html` under **3D site kit** (and use **Preview as a student** to try it first). It adds a fourth output, a full-size model of the square for students to design their proposals on, made in `js/kit.js`:
+
+- **ZIP:** `<tag>_site.dxf` (R12 3DFACE, Z up: layers `GROUND`, `FOOTPRINT`, `MASSING`, `SITE_SQUARE`), `<tag>_site.glb` (Y up) and a README for students.
+- **One origin for the whole borough:** the SW corner of the data square, ITM E 567100.1, N 833788.2, heights m OD. DXF: X = E − 567100.1, Y = N − 833788.2, Z = m OD. GLB: x = E − 567100.1, y = m OD, z = −(N − 833788.2).
+- **Ground** on a 1 m grid (squares up to 125 m), 2 m (up to 250 m) or 4 m. **Footprints** as 20 cm pads at ground level.
+- **Massing:** the neighbouring buildings as blocks, only if the admin page allows it (`kit.massing`, off by default), as an exception to the no-building-volumes rule.
+
+A proposal modelled on any kit and exported as GLB without being moved lands in place on the ATU Digital Archive's site scans (`proposals/` there, also beta).
+
 ## Running it
 
 Static files, no build step. GitHub Pages works: Settings › Pages › Deploy from branch › `main` / root. To test locally, run `python3 -m http.server 8000` in this folder and open http://localhost:8000. It must be served over http(s), not opened from disk. The street map needs internet; everything else is in the repository.
