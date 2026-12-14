@@ -1,10 +1,15 @@
-/* Sligo Site Models: the downloads. Contour plan (PDF/SVG/DXF/CSV + table of building heights), laser contour kit
+/* Site Models: the downloads. Contour plan (PDF/SVG/DXF/CSV + table of building heights), laser contour kit
    and terrain-only 3D print, all for one square: sq = { x0, y0, g } in local metres. */
 (function (root) {
   'use strict';
   const { esc, fmtN } = AW;
   const tick = () => new Promise(r => setTimeout(r, 20));
   const lv = v => v == null ? '' : v.toFixed(2);
+  // the town (data/towns.json entry) for an options object or a DATA object, with its credits
+  const SLIGO = { name: 'Sligo', measured: 'survey', estNote: '', credits: { pdf: ['', ''], ground: '', buildings: '', roads: '' } };
+  const town = x => (x && (x.town || (x.DATA && x.DATA.town))) || SLIGO;
+  const credit = o => town(o).credits.pdf;
+  const creditFull = o => { const c = town(o).credits; return [c.ground, c.buildings, c.roads].join(' '); };
   const PAPERS = [['A3', 420, 297], ['A2', 594, 420], ['A1', 841, 594], ['A0', 1189, 841]];
   const MG = 15;
   // the smallest landscape sheet whose square frame takes the plan, with at least 105 mm beside it for the title panel
@@ -58,9 +63,9 @@
     for (let N = Math.ceil(N0 / gstep) * gstep; N <= N0 + G.size; N += gstep) ticks.push(['N', N, my + fr - (N - N0) * K]);
     const sb = nice(70 / K), sbmm = sb * K;
     const nEst = list.filter(b => b.est).length, tPages = o.buildings && o.numbers && list.length ? Math.ceil(list.length / 52) : 0;
-    const title = o.name || 'Sligo site';
+    const title = o.name || town(o).name + ' site';
     const txt = [
-      [panel, my + 10, 7, title, 'serif'], [panel, my + 16.5, 3.4, 'Sligo Site Models · ATU Sligo Architecture'],
+      [panel, my + 10, 7, title, 'serif'], [panel, my + 16.5, 3.4, 'Site Models · ' + town(o).name + ' · ATU Sligo Architecture'],
       [panel, my + 28, 4.2, `Scale 1:${fmtN(scale)}${kit ? '' : ' on ' + pname}`],
       [panel, my + 34, 3.2, `Contours every ${o.interval} m, thicker every ${fmtN(every, every % 1 ? 1 : 0)} m`], [panel, my + 39, 3.2, 'Levels in metres OD (Malin Head)'],
       [panel, my + 46, 3.2, `${fmtN(G.size, 1)} m square`], [panel, my + 51, 3.2, `South-west corner ITM E ${fmtN(E0)}, N ${fmtN(N0)}`]];
@@ -68,8 +73,8 @@
       txt.push([panel, my + 104, 3.2, `${list.length} buildings, numbered from the north edge,`], [panel, my + 109, 3.2, 'west to east. Their heights are in the table'],
         [panel, my + 114, 3.2, kit ? '(building_heights.pdf / .csv).' : `on page${tPages > 1 ? 's' : ''} 2${tPages > 1 ? '–' + (tPages + 1) : ''}.`]);
     }
-    txt.push([panel, PH - MG - 14, 2.5, 'Ground: 2006 Sligo survey, OPW 2011 lidar (CC BY 4.0).'], [panel, PH - MG - 10, 2.5, 'Buildings: Tailte Éireann. Roads, water: © OpenStreetMap contributors.'],
-      [panel, PH - MG - 6, 2.5, `Made ${new Date().toLocaleDateString('en-IE')} with Sligo Site Models.`]);
+    txt.push([panel, PH - MG - 14, 2.5, credit(o)[0]], [panel, PH - MG - 10, 2.5, credit(o)[1]],
+      [panel, PH - MG - 6, 2.5, `Made ${new Date().toLocaleDateString('en-IE')} with Site Models (ATU Sligo).`]);
 
     // ---- SVG
     const f2 = v => v.toFixed(2);
@@ -132,7 +137,7 @@ ${txt.map(([x, y, s, t, fam]) => `<text x="${x + 6}" y="${y}" font-size="${s}" f
     for (let p = 0; p < pages; p++) {
       if (!(first && p === 0)) doc.addPage('a4', 'portrait');
       const x0 = 15; let y = 18;
-      doc.setFont('times', 'bold'); doc.setFontSize(15); doc.text(`${o.name || 'Sligo site'}: building heights`, x0, y);
+      doc.setFont('times', 'bold'); doc.setFontSize(15); doc.text(`${o.name || town(o).name + ' site'}: building heights`, x0, y);
       doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); y += 6;
       doc.text(`1:${fmtN(o.scale)} plan · ${fmtN(size, 1)} m square, SW corner ITM E ${fmtN(E0)}, N ${fmtN(N0)} · page ${p + 1} of ${pages}`, x0, y); y += 4.5;
       doc.text('Levels in m OD (Malin Head). Height = roof level minus ground level. Eaves, roof and top are blank where there is no survey.', x0, y); y += 4.5;
@@ -146,19 +151,19 @@ ${txt.map(([x, y, s, t, fam]) => `<text x="${x + 6}" y="${y}" font-size="${s}" f
         if (k % 2) { doc.setFillColor(243, 241, 236); doc.rect(x0, y - 3.4, x - x0, 4.6, 'F'); }
         let cx = x0;
         const ul = o.platOf ? 22 : 30;
-        const v = { plat: o.platOf ? lv(o.platOf(b)) : '', n: String(b.n), use: b.use.length > ul ? b.use.slice(0, ul - 2) + '...' : b.use, ground: lv(b.ground), eave: lv(b.eave), roof: lv(b.roof), top: lv(b.top), h: b.h.toFixed(1), src: b.est ? 'estimated*' : 'survey' };
+        const v = { plat: o.platOf ? lv(o.platOf(b)) : '', n: String(b.n), use: b.use.length > ul ? b.use.slice(0, ul - 2) + '...' : b.use, ground: lv(b.ground), eave: lv(b.eave), roof: lv(b.roof), top: lv(b.top), h: b.h.toFixed(1), src: b.est ? 'estimated*' : town(o).measured };
         cols.forEach(([, w, f], i) => { doc.text(v[f], num(i) ? cx + w - 2 : cx, y, { align: num(i) ? 'right' : 'left' }); cx += w; });
         y += 4.6;
       });
       doc.setFontSize(7.5); doc.setTextColor(80);
-      doc.text('survey: Tailte Éireann building heights. *estimated: from the OPW 2011 lidar surface (capped for small buildings) or a default for sheds; check on site.', x0, 287, { maxWidth: 180 });
+      doc.text(town(o).estNote, x0, 287, { maxWidth: 180 });
       doc.setTextColor(0);
     }
   }
   function tableCSV(list, DATA, platOf) {
     const q = s => /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
     return 'no,use,ground_m_OD,eaves_m_OD,roof_m_OD,top_m_OD,height_m,' + (platOf ? 'platform_m_OD,' : '') + 'source,footprint_m2,ITM_E,ITM_N\n' +
-      list.map(b => [b.n, q(b.use), lv(b.ground), lv(b.eave), lv(b.roof), lv(b.top), b.h.toFixed(2)].concat(platOf ? [lv(platOf(b))] : [], [b.est ? 'estimated' : 'survey', b.fp, (DATA.X0 + b.at[0]).toFixed(1), (DATA.Y0 + b.at[1]).toFixed(1)]).join(',')).join('\n') + '\n';
+      list.map(b => [b.n, q(b.use), lv(b.ground), lv(b.eave), lv(b.roof), lv(b.top), b.h.toFixed(2)].concat(platOf ? [lv(platOf(b))] : [], [b.est ? 'estimated' : town(DATA).measured, b.fp, (DATA.X0 + b.at[0]).toFixed(1), (DATA.Y0 + b.at[1]).toFixed(1)]).join(',')).join('\n') + '\n';
   }
 
   // DXF of the plan for CAD: contours (index and intermediate) and footprints at their levels, numbers, the square; ITM metres
@@ -220,7 +225,7 @@ ${txt.map(([x, y, s, t, fam]) => `<text x="${x + 6}" y="${y}" font-size="${s}" f
     const pk = MyModel.nest(M.layers, sw, sh, 8, 3);
     if (pk.error) throw new Error(pk.error);
     prog('Writing the sheets and the plan…', .8); await tick();
-    const zip = new JSZip(), title = `${o.name || 'Sligo'} 1:${scale} ${board} mm ${hollow ? 'hollow' : 'solid'}`;
+    const zip = new JSZip(), title = `${o.name || town(o).name} 1:${scale} ${board} mm ${hollow ? 'hollow' : 'solid'}`;
     for (let i = 0; i < pk.count; i++) { const nn = String(i + 1).padStart(2, '0'); zip.file(`sheet_${nn}.svg`, MyModel.toSVG(pk, i, `${title} sheet ${nn}`)); zip.file(`sheet_${nn}.dxf`, MyModel.toDXF(pk, i)); }
     const layerM = board / K;
     if (o.platforms) o = Object.assign({}, o, { platOf: b => { const j = standOn(b); return j < 0 ? M.base : M.layers[j].L; } });
@@ -231,12 +236,12 @@ ${txt.map(([x, y, s, t, fam]) => `<text x="${x + 6}" y="${y}" font-size="${s}" f
       (hollow ? `Hollow layers: each layer keeps a 15 mm strip under the layer above, so it uses less board. Keep the cut-out middles as offcuts.\r\n` : `Solid layers: every layer is a full piece, so the model is solid all through.\r\n`) +
       `Cut: red. Engrave: blue (the next layer's outline, layer numbers${o.engrave ? ', building footprints' + (o.numbers ? ' and building numbers' : '') : ''}). Engrave first as a light score, then cut.\r\n` +
       `Cut a base board ${fmtN(G.size * K)} × ${fmtN(G.size * K)} mm. Stack the layers in number order: each one sits on the blue line engraved on the layer below.\r\n` +
-      README_TAIL);
+      README_TAIL(o));
     const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
     return { blob, pk, M, layerM, nB, nP, svg0: MyModel.toSVG(pk, 0, 'sheet 1'), plan };
   }
-  const README_TAIL = `Buildings are not part of the kit: make them yourself. Where the kit has building numbers they match contour_plan.pdf and building_heights.pdf / .csv.\r\n` +
-    `Ground: 2006 Sligo survey and OPW 2011 lidar (CC BY 4.0). Buildings: Tailte Éireann. Roads and water: OpenStreetMap contributors.\r\nMade with Sligo Site Models, ATU Sligo Department of Architecture.\r\n`;
+  const README_TAIL = o => `Buildings are not part of the kit: make them yourself. Where the kit has building numbers they match contour_plan.pdf and building_heights.pdf / .csv.\r\n` +
+    `${creditFull(o)}\r\nMade with Site Models, ATU Sligo Department of Architecture.\r\n`;
   function addPlan(zip, o, interval) {
     const tab = o.table !== false;                                           // numbers and heights table (admin setting)
     const plan = contourPlan(Object.assign({}, o, { interval, buildings: true, numbers: tab, roads: true, water: true, spots: false, paper: 'kit' }));
@@ -285,7 +290,7 @@ ${txt.map(([x, y, s, t, fam]) => `<text x="${x + 6}" y="${y}" font-size="${s}" f
     const pk = MyModel.packShelves(W.pieces, sw, sh);
     if (pk.error) throw new Error(pk.error);
     prog('Writing the sheets and the plan…', .8); await tick();
-    const zip = new JSZip(), title = `${o.name || 'Sligo'} 1:${scale} ${board} mm waffle`;
+    const zip = new JSZip(), title = `${o.name || town(o).name} 1:${scale} ${board} mm waffle`;
     let svg0 = '';
     for (let i = 0; i < pk.count; i++) {
       const nn = String(i + 1).padStart(2, '0'), { cut, eng } = MyModel.shelfPaths(pk, i), svg = MyModel.pathsSVG(sw, sh, cut, eng, `${title} sheet ${nn}`);
@@ -299,7 +304,7 @@ ${txt.map(([x, y, s, t, fam]) => `<text x="${x + 6}" y="${y}" font-size="${s}" f
       `Sections ${fmtN(W.spacing, 1)} mm apart = ${fmtN(W.spacing / K, 1)} m on the ground. A ${W.base} mm solid strip runs under ${Math.floor(lo) - 1} m OD. Heights true scale; tallest piece ${fmtN(W.height, 1)} mm.\r\n` +
       `Every piece is engraved with its name and an arrow pointing east (A) or north (B).${o.engrave ? ' Where a section crosses a building, a line is engraved 1.5 mm under the ground line between ticks at the walls, with the building number under it where it fits.' : ''}\r\n` +
       (o.platforms ? `Building platforms: inside each footprint the sections are cut level at the ${o.platStep} m contour at or below its lowest ground. Platform levels are in building_heights.pdf / .csv.\r\n` : '') +
-      `Slot each B piece down over the A pieces, matching the names to section_key.svg. ${pk.count} sheets of ${sw} × ${sh} mm. Cut: red. Engrave: blue.\r\n` + README_TAIL);
+      `Slot each B piece down over the A pieces, matching the names to section_key.svg. ${pk.count} sheets of ${sw} × ${sh} mm. Cut: red. Engrave: blue.\r\n` + README_TAIL(o));
     const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
     return { blob, pk, W, nB, svg0, plan };
   }
@@ -336,7 +341,7 @@ ${txt.map(([x, y, s, t, fam]) => `<text x="${x + 6}" y="${y}" font-size="${s}" f
         sample: DATA.D.sample, data: { buildings: DATA.B, roads: DATA.roads, water: DATA.water } },
         (txt, f) => prog(of > 1 ? `Tile ${id} (${k + 1} of ${of}): ${txt.toLowerCase()}` : txt, (k + f) / of * .92));
       const name = tagBase + (id ? '_' + id : '');
-      const meta = { Title: `${o.name || 'Sligo'} 1:${scale}${id ? ' tile ' + id : ''}`, Designer: 'Sligo Site Models · ATU Sligo Architecture',
+      const meta = { Title: `${o.name || town(o).name} 1:${scale}${id ? ' tile ' + id : ''}`, Designer: 'Site Models · ' + town(o).name + ' · ATU Sligo Architecture',
         Description: `ITM SW corner ${Math.round(DATA.X0 + x0)}, ${Math.round(DATA.Y0 + y0)}; datum ${datum} m OD at the base top; ground ×${o.vex}; footprints: ${o.marks}${o.platforms ? '; building platforms every ' + o.platStep + ' m' : ''}` };
       const z3 = new JSZip(); Object.entries(MyModel.print3MFParts(m, meta)).forEach(([kk, v]) => z3.file(kk, v));
       const b3 = await z3.generateAsync({ type: 'blob', compression: 'DEFLATE' });
@@ -350,7 +355,7 @@ ${txt.map(([x, y, s, t, fam]) => `<text x="${x + 6}" y="${y}" font-size="${s}" f
     zip.file(tagBase + '_plan.pdf', plan.pdf);
     if (tab && plan.list.length) { zip.file('building_heights.pdf', plan.tablePDF()); zip.file('building_heights.csv', plan.csv); }
     const tH = Math.max(...meshes.map(x => x.m.info.height));
-    zip.file('README.txt', `${o.name || 'Sligo site'} · terrain model at 1:${scale}\r\n` +
+    zip.file('README.txt', `${o.name || town(o).name + ' site'} · terrain model at 1:${scale}\r\n` +
       `Square ${fmtN(sq.g, 1)} m (${fmtN(t.mm)} mm), SW corner ITM E ${Math.round(DATA.X0 + sq.x0)}, N ${Math.round(DATA.Y0 + sq.y0)}.\r\n` +
       (t.n > 1 ? `${t.n * t.n} tiles of ${fmtN(t.tile, 1)} mm: columns A, B, C… west to east, rows 1, 2, 3… north to south. All tiles share one datum, so their edges meet flush.\r\n` : '') +
       `Base ${base} mm under ${datum} m OD; ground heights ${o.vex === 1 ? 'true scale' : '×' + o.vex}; tallest point ${fmtN(tH, 1)} mm.\r\n` +
@@ -358,7 +363,7 @@ ${txt.map(([x, y, s, t, fam]) => `<text x="${x + 6}" y="${y}" font-size="${s}" f
       (o.platforms ? `Building platforms: inside each footprint the ground is cut level at the ${o.platStep} m contour at or below its lowest ground (levels in building_heights.pdf / .csv).\r\n` : '') +
       `The plan PDF numbers the buildings; their heights are in building_heights.pdf / .csv.\r\n` +
       `Bambu P1S: matte white PLA, 0.2 mm layers (0.12 mm for fine footprint lines), 10–15% infill, no supports.\r\n` +
-      `Ground: 2006 Sligo survey and OPW 2011 lidar (CC BY 4.0). Buildings: Tailte Éireann. Roads and water: OpenStreetMap contributors.\r\nMade with Sligo Site Models, ATU Sligo Department of Architecture.\r\n`);
+      `${creditFull(o)}\r\nMade with Site Models, ATU Sligo Department of Architecture.\r\n`);
     const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
     return { blob, meshes, t, datum, lo, hi, plan, height: tH };
   }

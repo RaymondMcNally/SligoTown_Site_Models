@@ -38,7 +38,8 @@
 
   // terrain: Int16 centimetres on a square grid, row 0 = south, local metres from the SW corner (origin in terrain.json)
   async function terrain(name = 'dtm2m') {
-    const meta = await getJSON('data/model/terrain.json'), g = meta.grids[name], q = await getBin(`data/model/${name}.bin`);
+    const B = root.AW.BASE || 'data/towns/sligo/';
+    const meta = await getJSON(B + 'model/terrain.json'), g = meta.grids[name], q = await getBin(`${B}model/${name}.bin`);
     const n = g.n, step = g.step, [X0, Y0] = meta.origin;
     const sample = (x, y) => {                              // local metres → m OD (bilinear); NaN outside
       const c = x / step, r = y / step; if (c < 0 || r < 0 || c > n - 1 || r > n - 1) return NaN;
@@ -62,5 +63,5 @@
     document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
   }
 
-  root.AW = { $, esc, fmtN, toITM, fromITM, getJSON, getBin, terrain, bus, download, BUS_NAME };
+  root.AW = { BASE: '', $, esc, fmtN, toITM, fromITM, getJSON, getBin, terrain, bus, download, BUS_NAME };
 })(window);

@@ -1,10 +1,28 @@
-# Sligo Site Models (SligoTown_Site_Models)
+# Site Models (SligoTown_Site_Models)
 
-A static website for fifth-year architecture students at ATU Sligo. Students put a square on their site anywhere in the old Sligo borough and download a terrain model of it at 1:200 to 1:2500. It uses the ground, buildings, roads and water of the 1:2500 *As Water Arrives* borough model, and the contour, laser and 3MF code from the Site Model Hub.
+A static website for fifth-year architecture students at ATU Sligo. Students choose a town, put a square on their site and download a terrain model of it at 1:200 to 1:2500. It uses the ground, buildings, roads and water of the 1:2500 *As Water Arrives* town models (the Sligo borough model and the seven *Beyond Sligo* towns), and the contour, laser and 3MF code from the Site Model Hub.
+
+## Towns
+
+| Town | Ground | Buildings | Model area |
+|---|---|---|---|
+| Sligo | 2006 Sligo survey DTM, gaps from OPW 2011 lidar | Tailte Éireann footprints and heights | One Irish mile around the Lady Erin monument |
+| Ballisodare, Collooney, Ballymote, Coolaney–Rockfield, Riverstown, Gorteen, Charlestown–Bellaghy | OPW 2011 lidar DTM, 2 m | OpenStreetMap footprints, heights from the lidar DSM (default height = *estimated*) | Development-plan zoning plus 500 m |
+
+The list is `data/towns.json` (name, credits, the word used for measured heights in the tables). Each town's data is in `data/towns/<slug>/`, in the same format as Sligo's: `model.json`, `model/terrain.json`, `model/dtm2m.bin`, `model/roads.json`, `model/water.json`, `buildings.json`, `roads.json`, `hillshade.png`. The towns' lidar stops near their model outline, so their `model.json` has a `limit` (the outline in local metres) and the square cannot leave it; ground outside the lidar is transparent on the map.
+
+**Adding a town** built with the As Water Arrives town pipeline (`~/Towns/<slug>` with `out/`, `osm/` and `layout/`; the raw `lidar/` tiles are used too if present):
+
+```
+python3 tools/make_town.py ~/Towns/ballina data/towns/ballina "Ballina"
+```
+
+then add an entry to `data/towns.json` (copy one of the lidar towns) and run `python3 tools/make_thumbs.py` for the start-page picture. Needs `numpy pyogrio rasterio shapely pyproj scipy pillow`.
 
 | Page | What it does |
 |---|---|
-| `index.html` | **Make a site model.** A map of the borough (relief or OpenStreetMap streets) with a square that students drag onto their site (40–500 m). Under the map is a 3D view of the square, with the ground and the buildings at their heights. Students can click a building for its number and heights. Then they choose an output and a scale. |
+| `index.html` | **Choose your town.** A card per town with its relief, buildings and model area. |
+| `make.html?town=<slug>` | **Make a site model.** A map of the town (relief or OpenStreetMap streets) with a square that students drag onto their site (40–500 m). Under the map is a 3D view of the square, with the ground and the buildings at their heights. Students can click a building for its number and heights. Then they choose an output and a scale. |
 | `admin.html` | Staff page: switch tools and choices on or off for students (see below) |
 | `guide.html` | How to use it, sizes at each scale, what each file is, the heights table and the data sources |
 
@@ -26,6 +44,7 @@ The same numbering is used in the plan, the laser kit, the 3D view, the PDF tabl
 Staff use the admin page to choose what students can use. It isn't linked from the student pages and is marked `noindex`. The settings live in `config.json`, which the student page reads on every visit. Anything not in the file defaults to on (`js/config.js`).
 
 - **Site:** open or closed, a message for when it is closed, and a notice at the top of the page.
+- **Towns:** which towns students can choose (`townsOff` in `config.json` lists the ones switched off).
 - **Map and 3D view:** the street map, buildings in the 3D view, building numbers, click-for-levels, and building numbers with the heights table across all downloads.
 - **Square sizes** students can choose, and the starting square.
 - **3D print:** on or off, scales, footprint mark styles, level platforms, exaggerated heights, whether students can switch off roads and water, and the most tiles per model.
@@ -34,7 +53,7 @@ Staff use the admin page to choose what students can use. It isn't linked from t
 
 To use it:
 
-- **Preview as a student** opens `index.html?preview=1` with the unsaved settings, from this browser only.
+- **Preview as a student** opens `index.html?preview=1` (the town links carry the preview on) with the unsaved settings, from this browser only.
 - **Publish** writes `config.json` to the repository through the GitHub API, using a fine-grained token with *Contents: read and write* on this repository. The token is kept only in that browser, and only if *Remember* is ticked.
 - **No token:** use *Download config.json* and upload the file to the repository by hand.
 
@@ -61,17 +80,20 @@ Scales: print 1:200, 1:250, 1:500, 1:1000, 1:1250 and 1:2500. Laser 1:200 to 1:1
 
 ## Files
 
-- `js/app.js`: the page (map, square, 3D view, controls)
+- `js/towns.js`: the town list and `?town=`; sets the data folder (`AW.BASE`)
+- `js/town-page.js`: puts the town's name and credits into `make.html`
+- `js/app.js`: the tool page (map, square kept inside the model area, 3D view, controls)
 - `js/site-data.js`: data loading, numbering, clipping, contour chaining, DXF writer, site pack
 - `js/outputs.js`: contour plan with heights table, plan DXF, laser kit, tiled print
 - `js/print3d.js`: terrain-only print with footprint marks (adapted from As Water Arrives)
 - `js/model-core.js`: from the Site Model Hub, unchanged
 - `js/common.js`: from As Water Arrives (ITM ↔ WGS 84, terrain reader)
-- `data/model/dtm2m.bin`, `terrain.json`, `roads.json`, `water.json`, `data/hillshade.png`, `data/model.json`, `data/roads.json`: copied from As Water Arrives
-- `data/buildings.json`: 11,125 footprints in local metres from the data square's SW corner (ITM E 567100.1, N 833788.2), with ground, eaves, roof, top, height, estimated flag, footprint area and use. No addresses, occupancy or sales data. Rebuild it with:
+- `data/towns/sligo/model/dtm2m.bin`, `terrain.json`, `roads.json`, `water.json`, `hillshade.png`, `model.json`, `roads.json`: copied from As Water Arrives
+- `data/towns/<other towns>/`: made by `tools/make_town.py` from the As Water Arrives town builds; `img/towns/*.jpg` by `tools/make_thumbs.py`
+- `data/towns/sligo/buildings.json`: 11,125 footprints in local metres from the data square's SW corner (ITM E 567100.1, N 833788.2), with ground, eaves, roof, top, height, estimated flag, footprint area and use. No addresses, occupancy or sales data. Rebuild it with:
   ```
   python3 tools/extract_buildings.py ~/Sligo/sligo-server/data/Sligo_master.gpkg _build/bld_raw.json
-  python3 tools/make_buildings.py _build/bld_raw.json ../As-Water-Arrives/data/buildings.json data/buildings.json data/model/dtm2m.bin
+  python3 tools/make_buildings.py _build/bld_raw.json ../As-Water-Arrives/data/buildings.json data/towns/sligo/buildings.json data/towns/sligo/model/dtm2m.bin
   ```
   Buildings without surveyed heights (3,166) take the corrected model height from As Water Arrives: the OPW lidar DSM capped for small footprints, or a default for sheds. They are flagged *estimated*. Their ground level is the median DTM level at the footprint's corners and centre.
 
@@ -80,7 +102,7 @@ Scales: print 1:200, 1:250, 1:500, 1:1000, 1:1250 and 1:2500. Laser 1:200 to 1:1
 Off by default: switch it on in `admin.html` under **3D site kit** (and use **Preview as a student** to try it first). It adds a fourth output, a full-size model of the square for students to design their proposals on, made in `js/kit.js`:
 
 - **ZIP:** `<tag>_site.dxf` (R12 3DFACE, Z up: layers `GROUND`, `FOOTPRINT`, `MASSING`, `SITE_SQUARE`), `<tag>_site.glb` (Y up) and a README for students.
-- **One origin for the whole borough:** the SW corner of the data square, ITM E 567100.1, N 833788.2, heights m OD. DXF: X = E − 567100.1, Y = N − 833788.2, Z = m OD. GLB: x = E − 567100.1, y = m OD, z = −(N − 833788.2).
+- **One origin per town:** the SW corner of the town's data square (`origin` in its `model.json`). Sligo: ITM E 567100.1, N 833788.2, heights m OD. DXF: X = E − 567100.1, Y = N − 833788.2, Z = m OD. GLB: x = E − 567100.1, y = m OD, z = −(N − 833788.2).
 - **Ground** on a 1 m grid (squares up to 125 m), 2 m (up to 250 m) or 4 m. **Footprints** as 20 cm pads at ground level.
 - **Massing:** the neighbouring buildings as blocks, only if the admin page allows it (`kit.massing`, off by default), as an exception to the no-building-volumes rule.
 
@@ -92,6 +114,6 @@ Static files, no build step. GitHub Pages works: Settings › Pages › Deploy f
 
 ## Credits
 
-Ground: 2006 Sligo survey DTM with gaps filled from the OPW 2011 lidar (Contains Irish Public Sector Data (OPW) licensed under CC BY 4.0). Buildings and heights: Tailte Éireann. Roads and water: © OpenStreetMap contributors (ODbL). Libraries: MapLibre GL, three.js, manifold-3d, JSZip, jsPDF (licences in `vendor/`).
+Ground: 2006 Sligo survey DTM with gaps filled from the OPW 2011 lidar; the other towns OPW 2011 lidar (Contains Irish Public Sector Data (GSI & OPW) licensed under CC BY 4.0). Buildings and heights: Tailte Éireann (Sligo); OpenStreetMap footprints with lidar heights (other towns). Model extents of the towns: MyPlan generalised zoning plus 500 m. Roads and water: © OpenStreetMap contributors (ODbL). Libraries: MapLibre GL, three.js, manifold-3d, JSZip, jsPDF (licences in `vendor/`).
 
 Created by R McNally, ATU Sligo Department of Architecture.

@@ -1,0 +1,157 @@
+{
+ "note": "Towns offered on the start page. Data in data/towns/<slug>/ (see tools/make_town.py).",
+ "towns": [
+  {
+   "slug": "sligo",
+   "name": "Sligo",
+   "area": "The old Sligo borough, one Irish mile around the Lady Erin monument",
+   "blurb": "The 1:2500 As Water Arrives borough model: surveyed ground and Tailte Éireann building heights.",
+   "credits": {
+    "ground": "Ground: 2006 Sligo survey DTM, gaps filled from the OPW 2011 lidar (Irish Public Sector Data, CC BY 4.0).",
+    "buildings": "Buildings and heights: Tailte Éireann.",
+    "roads": "Roads and water: © OpenStreetMap contributors (ODbL).",
+    "pdf": [
+     "Ground: 2006 Sligo survey, OPW 2011 lidar (CC BY 4.0).",
+     "Buildings: Tailte Éireann. Roads, water: © OpenStreetMap contributors."
+    ]
+   },
+   "measured": "survey",
+   "estNote": "survey: Tailte Éireann building heights. *estimated: from the OPW 2011 lidar surface (capped for small buildings) or a default for sheds; check on site.",
+   "buildings": 11125,
+   "size": 4100.0
+  },
+  {
+   "slug": "ballisodare",
+   "name": "Ballisodare",
+   "area": "Development-plan zoning plus 500 m",
+   "blurb": "",
+   "credits": {
+    "ground": "Ground: OPW 2011 lidar, 2 m DTM (Irish Public Sector Data, CC BY 4.0).",
+    "buildings": "Buildings: Footprints © OpenStreetMap contributors (ODbL); heights from the OPW 2011 lidar (DSM minus DTM).",
+    "roads": "Roads and water: © OpenStreetMap contributors (ODbL).",
+    "pdf": [
+     "Ground: OPW 2011 lidar (CC BY 4.0).",
+     "Buildings: OpenStreetMap, lidar heights. Roads, water: © OSM contributors."
+    ]
+   },
+   "measured": "lidar",
+   "estNote": "lidar: roof level from the OPW 2011 lidar surface (DSM). *estimated: no lidar roof found, a default height (sheds, small buildings); check on site.",
+   "buildings": 1276,
+   "size": 2996.0
+  },
+  {
+   "slug": "collooney",
+   "name": "Collooney",
+   "area": "Development-plan zoning plus 500 m",
+   "blurb": "",
+   "credits": {
+    "ground": "Ground: OPW 2011 lidar, 2 m DTM (Irish Public Sector Data, CC BY 4.0).",
+    "buildings": "Buildings: Footprints © OpenStreetMap contributors (ODbL); heights from the OPW 2011 lidar (DSM minus DTM).",
+    "roads": "Roads and water: © OpenStreetMap contributors (ODbL).",
+    "pdf": [
+     "Ground: OPW 2011 lidar (CC BY 4.0).",
+     "Buildings: OpenStreetMap, lidar heights. Roads, water: © OSM contributors."
+    ]
+   },
+   "measured": "lidar",
+   "estNote": "lidar: roof level from the OPW 2011 lidar surface (DSM). *estimated: no lidar roof found, a default height (sheds, small buildings); check on site.",
+   "buildings": 1451,
+   "size": 3654.0
+  },
+  {
+   "slug": "ballymote",
+   "name": "Ballymote",
+   "area": "Development-plan zoning plus 500 m",
+   "blurb": "",
+   "credits": {
+    "ground": "Ground: OPW 2011 lidar, 2 m DTM (Irish Public Sector Data, CC BY 4.0).",
+    "buildings": "Buildings: Footprints © OpenStreetMap contributors (ODbL); heights from the OPW 2011 lidar (DSM minus DTM).",
+    "roads": "Roads and water: © OpenStreetMap contributors (ODbL).",
+    "pdf": [
+     "Ground: OPW 2011 lidar (CC BY 4.0).",
+     "Buildings: OpenStreetMap, lidar heights. Roads, water: © OSM contributors."
+    ]
+   },
+   "measured": "lidar",
+   "estNote": "lidar: roof level from the OPW 2011 lidar surface (DSM). *estimated: no lidar roof found, a default height (sheds, small buildings); check on site.",
+   "buildings": 1637,
+   "size": 3574.0
+  },
+  {
+   "slug": "coolaney",
+   "name": "Coolaney–Rockfield",
+   "area": "Development-plan zoning plus 500 m",
+   "blurb": "",
+   "credits": {
+    "ground": "Ground: OPW 2011 lidar, 2 m DTM (Irish Public Sector Data, CC BY 4.0).",
+    "buildings": "Buildings: Footprints © OpenStreetMap contributors (ODbL); heights from the OPW 2011 lidar (DSM minus DTM).",
+    "roads": "Roads and water: © OpenStreetMap contributors (ODbL).",
+    "pdf": [
+     "Ground: OPW 2011 lidar (CC BY 4.0).",
+     "Buildings: OpenStreetMap, lidar heights. Roads, water: © OSM contributors."
+    ]
+   },
+   "measured": "lidar",
+   "estNote": "lidar: roof level from the OPW 2011 lidar surface (DSM). *estimated: no lidar roof found, a default height (sheds, small buildings); check on site.",
+   "buildings": 966,
+   "size": 3432.0
+  },
+  {
+   "slug": "riverstown",
+   "name": "Riverstown",
+   "area": "Development-plan zoning plus 500 m",
+   "blurb": "",
+   "credits": {
+    "ground": "Ground: OPW 2011 lidar, 2 m DTM (Irish Public Sector Data, CC BY 4.0).",
+    "buildings": "Buildings: Footprints © OpenStreetMap contributors (ODbL); heights from the OPW 2011 lidar (DSM minus DTM).",
+    "roads": "Roads and water: © OpenStreetMap contributors (ODbL).",
+    "pdf": [
+     "Ground: OPW 2011 lidar (CC BY 4.0).",
+     "Buildings: OpenStreetMap, lidar heights. Roads, water: © OSM contributors."
+    ]
+   },
+   "measured": "lidar",
+   "estNote": "lidar: roof level from the OPW 2011 lidar surface (DSM). *estimated: no lidar roof found, a default height (sheds, small buildings); check on site.",
+   "buildings": 417,
+   "size": 2292.0
+  },
+  {
+   "slug": "gorteen",
+   "name": "Gorteen",
+   "area": "Development-plan zoning plus 500 m",
+   "blurb": "",
+   "credits": {
+    "ground": "Ground: OPW 2011 lidar, 2 m DTM (Irish Public Sector Data, CC BY 4.0).",
+    "buildings": "Buildings: Footprints © OpenStreetMap contributors (ODbL); heights from the OPW 2011 lidar (DSM minus DTM).",
+    "roads": "Roads and water: © OpenStreetMap contributors (ODbL).",
+    "pdf": [
+     "Ground: OPW 2011 lidar (CC BY 4.0).",
+     "Buildings: OpenStreetMap, lidar heights. Roads, water: © OSM contributors."
+    ]
+   },
+   "measured": "lidar",
+   "estNote": "lidar: roof level from the OPW 2011 lidar surface (DSM). *estimated: no lidar roof found, a default height (sheds, small buildings); check on site.",
+   "buildings": 555,
+   "size": 2950.0
+  },
+  {
+   "slug": "bellaghy",
+   "name": "Charlestown–Bellaghy",
+   "area": "Development-plan zoning plus 500 m",
+   "blurb": "",
+   "credits": {
+    "ground": "Ground: OPW 2011 lidar, 2 m DTM (Irish Public Sector Data, CC BY 4.0).",
+    "buildings": "Buildings: Footprints © OpenStreetMap contributors (ODbL); heights from the OPW 2011 lidar (DSM minus DTM).",
+    "roads": "Roads and water: © OpenStreetMap contributors (ODbL).",
+    "pdf": [
+     "Ground: OPW 2011 lidar (CC BY 4.0).",
+     "Buildings: OpenStreetMap, lidar heights. Roads, water: © OSM contributors."
+    ]
+   },
+   "measured": "lidar",
+   "estNote": "lidar: roof level from the OPW 2011 lidar surface (DSM). *estimated: no lidar roof found, a default height (sheds, small buildings); check on site.",
+   "buildings": 1015,
+   "size": 2816.0
+  }
+ ]
+}

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Guide and data · Sligo Site Models</title>
+<title>Guide and data · Site Models</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -14,17 +14,18 @@
 <body>
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="index.html"><b>Sligo Site Models</b><span>ATU Sligo · Department of Architecture</span></a>
-    <nav aria-label="Pages"><a href="index.html">Make a site model</a><a href="guide.html" aria-current="page">Guide and data</a></nav>
+    <a class="brand" href="index.html"><b>Site Models</b><span>ATU Sligo · Department of Architecture</span></a>
+    <nav aria-label="Pages"><a href="index.html">Towns</a><a href="guide.html" aria-current="page">Guide and data</a></nav>
   </div>
 </header>
 <main class="wrap guide">
   <div class="eyebrow">Guide and data</div>
   <h1>Making your <em>site model</em></h1>
-  <p class="lede">The website cuts a square of ground from the model of the old Sligo borough, the circle one Irish mile around the Lady Erin monument on Market Street, and gives it to you as a 3D print, a laser-cut contour kit or a contour plan.</p>
+  <p class="lede">The website cuts a square of ground from one of the eight 1:2500 town models made for <i>As Water Arrives</i>: Sligo (the old borough, one Irish mile around the Lady Erin monument on Market Street) and seven more County Sligo settlements. It gives the square to you as a 3D print, a laser-cut contour kit or a contour plan.</p>
 
   <h2>Step by step</h2>
   <ol>
+    <li><b>Choose your town</b> on the start page. The orange line on the map is the model area: your square has to stay inside it, because that is where there is ground data.</li>
     <li><b>Find your site.</b> Use <i>Street map</i> to find streets by name, then <i>Relief</i> to see the ground. Drag the orange square onto your site, or double-click the map to jump it there.</li>
     <li><b>Size the square.</b> Choose 40 to 500 m. Leave room around your site for context: the street, the river and the buildings opposite.</li>
     <li><b>Look at it in 3D.</b> The view under the map shows the ground and the buildings. Click a building for its number and heights. <i>Heights ×2</i> or <i>×3</i> shows gentle slopes more clearly. The buildings are for viewing only and are never in the downloads.</li>
@@ -47,7 +48,7 @@
   <ul>
     <li>A watertight 3MF and STL for the Bambu P1S, in millimetres. North is +Y and the origin is the south-west corner.</li>
     <li><b>Buildings are not printed.</b> Their footprints are marked on the ground as an incised outline (0.6 mm wide, 0.4 mm deep), a raised outline, a raised pad, or not at all. Model the buildings yourself, at the heights in the table.</li>
-    <li>Roads are cut in 0.3 to 0.8 mm. The river, Lough Gill and the harbour are recessed 0.6 mm below their water level.</li>
+    <li>Roads are cut in 0.3 to 0.8 mm. Rivers, lakes and the sea are recessed 0.6 mm below their water level.</li>
     <li>Squares over 230 mm are split into equal tiles (A, B, C… west to east; 1, 2, 3… north to south). All tiles of one model share one datum, so their edges meet flush.</li>
     <li><b>Level building platforms</b> (option): inside each footprint the ground is cut flat at a contour level at or below the lowest ground under the building, so a building model sits level instead of rocking on the slope. Choose contours every 0.5, 1 or 2 m. The level of each platform is added to the table of heights.</li>
     <li>The ZIP also has the numbered plan and the table of building heights.</li>
@@ -79,33 +80,40 @@
   <h3>3D site kit <small class="beta">beta</small></h3>
   <p>Only when your tutor has switched it on. A full-size model of your square (1:1, metres) to design your proposal on: the ground on a 1–4 m grid and the building footprints, as a DXF for CAD (Z up) and a GLB (Y up), with a README.</p>
   <ul>
-    <li><b>One origin for the whole borough:</b> X = ITM E − 567100.1, Y = ITM N − 833788.2, Z = m OD (Malin Head). Your site is hundreds of metres from the origin on purpose.</li>
+    <li><b>One origin for each town:</b> the south-west corner of the town's data square (in the README). For Sligo, X = ITM E − 567100.1, Y = ITM N − 833788.2, Z = m OD (Malin Head). Your site is hundreds of metres from the origin on purpose.</li>
     <li><b>Don't move, rotate or scale the kit.</b> Model your proposal in place on top of it.</li>
-    <li><b>Hand in the proposal only</b>, exported as GLB with the default settings (metres, not moved to the origin). It then appears in the right place on the archive's 3D site scans and in the headsets.</li>
+    <li><b>Hand in the proposal only</b>, exported as GLB with the default settings (metres, not moved to the origin). For Sligo it then appears in the right place on the archive's 3D site scans and in the headsets.</li>
   </ul>
 
   <h2>The table of building heights</h2>
   <table>
     <tr><th>Column</th><th>What it is</th></tr>
     <tr><td>No.</td><td>The number on the plan, the laser kit and the 3D view</td></tr>
-    <tr><td>Use</td><td>The building's function as recorded by Tailte Éireann</td></tr>
+    <tr><td>Use</td><td>The building's function as recorded by Tailte Éireann (Sligo) or OpenStreetMap (the other towns)</td></tr>
     <tr><td>Ground</td><td>Ground level at the building, m OD (Malin Head)</td></tr>
-    <tr><td>Eaves</td><td>Eaves level, m OD</td></tr>
+    <tr><td>Eaves</td><td>Eaves level, m OD (Sligo only)</td></tr>
     <tr><td>Roof</td><td>Main roof (ridge) level, m OD</td></tr>
-    <tr><td>Top</td><td>Highest point (chimney, spire, plant), m OD</td></tr>
+    <tr><td>Top</td><td>Highest point (chimney, spire, plant), m OD (Sligo only)</td></tr>
     <tr><td>Height</td><td>Roof level minus ground level, in metres</td></tr>
-    <tr><td>Source</td><td><i>survey</i>: Tailte Éireann building heights. <i>estimated</i>: no surveyed height. These come from the OPW 2011 lidar surface instead, capped at 4.5 m for footprints under 60 m² and 10 m for 60–300 m², where the lidar can pick up trees. Sheds without a usable lidar height get 3 m (under 30 m²) or 6 m. Estimated buildings show paler in the 3D view. Check them on site.</td></tr>
+    <tr><td>Source</td><td><b>Sligo:</b> <i>survey</i>: Tailte Éireann building heights. <i>estimated</i>: no surveyed height. These come from the OPW 2011 lidar surface instead, capped at 4.5 m for footprints under 60 m² and 10 m for 60–300 m², where the lidar can pick up trees. Sheds without a usable lidar height get 3 m (under 30 m²) or 6 m. <br><b>Other towns:</b> <i>lidar</i>: roof level from the OPW 2011 lidar surface (DSM) over the OpenStreetMap footprint. <i>estimated</i>: no usable lidar roof, so a default height (sheds and small buildings). <br>Estimated buildings show paler in the 3D view. Check them on site.</td></tr>
   </table>
 
   <h2>Data</h2>
+  <h3>Sligo</h3>
   <ul>
     <li><b>Ground:</b> the 2006 Sligo survey DTM. Its gaps are filled from the OPW 2011 lidar DTM; the two agree to within 1 cm where they overlap. It is a 2 m grid, levels in m OD. Contains Irish Public Sector Data (OPW) licensed under CC BY 4.0.</li>
     <li><b>Buildings and heights:</b> Tailte Éireann, with the estimated heights described above.</li>
     <li><b>Roads and water:</b> © OpenStreetMap contributors (ODbL). The water levels are from the 1:2500 borough model.</li>
-    <li><b>Street map:</b> OpenStreetMap tiles. They need an internet connection; the relief map does not.</li>
   </ul>
-  <p>The same data make the 1:2500 borough model for <i>As Water Arrives</i>, the 16th A-IARG conference at ATU Sligo (March 2027). The contour, laser and 3MF code comes from the Site Model Hub.</p>
+  <h3>Ballisodare, Collooney, Ballymote, Coolaney–Rockfield, Riverstown, Gorteen, Charlestown–Bellaghy</h3>
+  <ul>
+    <li><b>Ground:</b> the OPW 2011 lidar DTM, a 2 m grid, levels in m OD. Contains Irish Public Sector Data (Geological Survey Ireland &amp; the Office of Public Works) licensed under CC BY 4.0. The model area is the development-plan zoning plus 500 m (MyPlan generalised zoning); the lidar does not reach much beyond it.</li>
+    <li><b>Buildings:</b> footprints © OpenStreetMap contributors (ODbL). Heights are the lidar surface (DSM) minus the ground; a building with no usable lidar roof gets a default height and is marked <i>estimated</i>. OpenStreetMap can miss recent or small buildings: check your site.</li>
+    <li><b>Roads and water:</b> © OpenStreetMap contributors (ODbL), with the water levels of the 1:2500 town models.</li>
+  </ul>
+  <p><b>Street map:</b> OpenStreetMap tiles. They need an internet connection; the relief map does not.</p>
+  <p>The same data make the 1:2500 borough and town models for <i>As Water Arrives</i>, the 16th A-IARG conference at ATU Sligo (March 2027). The contour, laser and 3MF code comes from the Site Model Hub.</p>
 </main>
-<footer class="foot"><div class="wrap"><span>Ground: 2006 Sligo survey and OPW 2011 lidar (Irish Public Sector Data, CC BY 4.0). Buildings and heights: Tailte Éireann. Roads and water: © OpenStreetMap contributors (ODbL).</span><span>Created by R McNally · ATU Sligo</span></div></footer>
+<footer class="foot"><div class="wrap"><span>Ground: 2006 Sligo survey and OPW 2011 lidar (Irish Public Sector Data, CC BY 4.0). Buildings and heights: Tailte Éireann (Sligo), OpenStreetMap with lidar heights (other towns). Roads and water: © OpenStreetMap contributors (ODbL).</span><span>Created by R McNally · ATU Sligo</span></div></footer>
 </body>
 </html>

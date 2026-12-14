@@ -1,4 +1,4 @@
-/* Sligo Site Models: the 3D site kit (beta).
+/* Site Models: the 3D site kit (beta). Each town has its own origin, the SW corner of its data square (model.json).
    A model of the square to design a proposal on: the ground, the building footprints and, if the admin page allows it,
    the neighbouring buildings as massing. Every kit uses ONE origin for the whole borough, so a proposal modelled on any
    kit and exported without being moved lands in the right place on the archive's site scans.
@@ -94,7 +94,7 @@
       gmeshes.push({ name: m.name, primitives: [{ attributes: { POSITION: accs.length - 2, NORMAL: accs.length - 1 }, material: mats.length - 1 }] });
       nodes.push({ name: m.name, mesh: gmeshes.length - 1 });
     });
-    const json = { asset: { version: '2.0', generator: 'Sligo Site Models site kit' }, scene: 0, scenes: [{ name: 'Site kit', nodes: nodes.map((_, i) => i) }],
+    const json = { asset: { version: '2.0', generator: 'Site Models site kit (ATU Sligo)' }, scene: 0, scenes: [{ name: 'Site kit', nodes: nodes.map((_, i) => i) }],
       nodes, meshes: gmeshes, materials: mats, accessors: accs, bufferViews: views, buffers: [{ byteLength: off }] };
     let js = new TextEncoder().encode(JSON.stringify(json)); const jp = (4 - js.length % 4) % 4;
     if (jp) { const t = new Uint8Array(js.length + jp); t.set(js); t.fill(32, js.length); js = t; }
@@ -117,7 +117,7 @@
     const D = dxf(meshes, q, DATA), G = glb(meshes);
     const fx = v => v.toFixed(1), { lo, hi } = SiteData.groundRange(DATA, q);
     const readme = [
-      `3D SITE KIT (BETA): ${o.name || 'Sligo site'}`,
+      `3D SITE KIT (BETA): ${o.name || (DATA.town ? DATA.town.name : 'Sligo') + ' site'}`,
       `Square: ${q.g} m, SW corner ITM E ${fx(E0 + q.x0)} N ${fx(N0 + q.y0)}. Ground ${lo.toFixed(1)}–${hi.toFixed(1)} m OD (Malin Head).`,
       '',
       'Files',
@@ -125,9 +125,9 @@
       `                     Layers GROUND (${g.step} m grid), FOOTPRINT (20 cm pads at ground level)${o.massing ? ', MASSING (neighbouring buildings, block heights, no roof pitches)' : ''}, SITE_SQUARE.`,
       `  ${o.tag}_site.glb  the same model as glTF (Rhino 8, Blender, and for checking). Y up.`,
       '',
-      'Coordinates: the SAME for every kit in the borough',
-      '  X (east)  = ITM E − 567100.1',
-      '  Y (north) = ITM N − 833788.2',
+      `Coordinates: the SAME for every kit in ${DATA.town && DATA.town.slug !== 'sligo' ? DATA.town.name : 'the borough'}`,
+      `  X (east)  = ITM E − ${fx(E0)}`,
+      `  Y (north) = ITM N − ${fx(N0)}`,
       '  Z (up)    = height in m OD (Malin Head)',
       `  So this site sits about ${Math.round(q.x0)} m east and ${Math.round(q.y0)} m north of the origin. That is intended: do not move it.`,
       '',
@@ -140,8 +140,9 @@
       '  5. Keep it light: up to a few hundred thousand triangles, plain colours or textures up to 2048 px.',
       '  6. Name the file  Surname_Firstname_ProjectTitle.glb  and hand it in as your tutor asks.',
       '',
-      'Buildings come from Tailte Éireann footprints; heights are roof minus ground and some are estimated.',
-      'Ground: OPW lidar, 2 m. Data square and borough model: As Water Arrives (ATU Sligo).'
+      'Buildings: heights are roof minus ground and some are estimated.',
+      ...(DATA.town ? [DATA.town.credits.ground, DATA.town.credits.buildings] : ['Ground: OPW lidar, 2 m.']),
+      'Data square and town model: As Water Arrives (ATU Sligo).'
     ].join('\r\n');
     const zip = new JSZip();
     zip.file(o.tag + '_site.dxf', D); zip.file(o.tag + '_site.glb', G); zip.file('README.txt', readme);

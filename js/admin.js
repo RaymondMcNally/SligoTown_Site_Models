@@ -1,4 +1,4 @@
-/* Sligo Site Models: admin page. Edits config.json (what students can use), previews it, and publishes it to the
+/* Site Models: admin page. Edits config.json (what students can use), previews it, and publishes it to the
    repository through the GitHub contents API with the staff member's own token. */
 (async function () {
   'use strict';
@@ -16,6 +16,9 @@
   const get = (o, k) => k.split('.').reduce((a, p) => a && a[p], o);
   const set = (o, k, v) => { const ps = k.split('.'), last = ps.pop(); ps.reduce((a, p) => a[p], o)[last] = v; };
 
+  // towns (from data/towns.json): ticked = open
+  const TOWNS = await Towns.all().catch(() => []);
+  $('#townChips').innerHTML = TOWNS.map(t => `<label><input type="checkbox" data-town value="${AW.esc(t.slug)}"> ${AW.esc(t.name)}</label>`).join('');
   // chips for the lists
   document.querySelectorAll('[data-list]').forEach(box => {
     box.innerHTML = ALL[box.dataset.all].map(v => `<label><input type="checkbox" value="${v}"> ${LABEL[box.dataset.fmt](v)}</label>`).join('');
@@ -29,6 +32,7 @@
       if (el.type === 'checkbox') el.checked = !!v; else el.value = v == null ? '' : v;
     });
     document.querySelectorAll('[data-list]').forEach(box => { const v = get(c, box.dataset.list).map(String); box.querySelectorAll('input').forEach(i => { i.checked = v.includes(i.value); }); });
+    document.querySelectorAll('[data-town]').forEach(i => { i.checked = !(c.townsOff || []).includes(i.value); });
     sync();
   }
   function read() {
@@ -38,6 +42,7 @@
       const nums = typeof get(DEFAULTS, box.dataset.list)[0] === 'number';
       set(c, box.dataset.list, [...box.querySelectorAll('input:checked')].map(i => nums ? +i.value : i.value));
     });
+    c.townsOff = [...document.querySelectorAll('[data-town]')].filter(i => !i.checked).map(i => i.value);
     if (!c.site.closedMessage) c.site.closedMessage = DEFAULTS.site.closedMessage;
     return c;
   }
@@ -45,6 +50,7 @@
   function problems(c) {
     const p = [];
     if (c.site.open && !c.print.enabled && !c.laser.enabled && !c.plan.enabled && !c.kit.enabled) p.push('No tools are available: the site will show the closed message.');
+    if (TOWNS.length && TOWNS.every(t => c.townsOff.includes(t.slug))) p.push('No towns are open: students will see none on the start page.');
     if (!c.squares.length) p.push('Choose at least one square size.');
     if (c.print.enabled && !c.print.scales.length) p.push('3D print: choose at least one scale.');
     if (c.laser.enabled) { if (!c.laser.scales.length) p.push('Laser: choose at least one scale.'); if (!c.laser.kinds.length) p.push('Laser: choose at least one kind of kit.'); if (!c.laser.boards.length) p.push('Laser: choose at least one board.'); if (!c.laser.sheets.length) p.push('Laser: choose at least one sheet size.'); }

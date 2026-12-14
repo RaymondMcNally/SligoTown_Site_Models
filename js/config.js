@@ -1,4 +1,4 @@
-/* Sligo Site Models: what students can use. The settings live in config.json in the repository, written by admin.html.
+/* Site Models: what students can use. The settings live in config.json in the repository, written by admin.html.
    Anything missing from config.json takes the default below, so older config files keep working. */
 (function (root) {
   'use strict';
@@ -25,7 +25,9 @@
     laser: { enabled: true, scales: ALL.laserScales.slice(), kinds: ALL.kinds.slice(), platforms: true, engrave: true, boards: ALL.boards.slice(), sheets: ALL.sheets.slice() },
     plan: { enabled: true, scales: ALL.planScales.slice(), intervals: ALL.intervals.slice(), formats: ALL.formats.slice(), spots: true },
     // 3D site kit (beta): off unless switched on in the admin page
-    kit: { enabled: false, massing: false }
+    kit: { enabled: false, massing: false },
+    // towns (slugs from data/towns.json) that students cannot choose
+    townsOff: []
   };
   const clone = o => JSON.parse(JSON.stringify(o));
   // defaults, overwritten key by key by what is in the file (objects merged, arrays and values replaced)

@@ -1,11 +1,17 @@
-/* Sligo Site Models: the page. Map with the site square, 3D view of the site (ground and buildings, for viewing only),
+/* Site Models: the tool page (make.html?town=<slug>). Map with the site square, 3D view of the site (ground and buildings, for viewing only),
    and the three downloads. */
 (async function () {
   'use strict';
   const { $, fmtN, toITM, fromITM, getJSON } = AW;
   const st = (t, err) => { $('#status').textContent = t; $('#status').classList.toggle('err', !!err); };
   // ---------------------------------------------------------------- what the admin page allows
+  const TOWN = await Towns.current();
+  if (!TOWN) { location.replace('index.html'); return; }
   const CFG = await SSMConfig.load();
+  if ((CFG.townsOff || []).includes(TOWN.slug) && !CFG._preview) {
+    document.querySelector('.tool').innerHTML = `<div class="closed"><h2>${AW.esc(TOWN.name)} is not open</h2><p>Your tutor has not opened this town yet. <a href="index.html">Choose another town</a>.</p></div>`;
+    return;
+  }
   if (CFG._preview) $('#notice').insertAdjacentHTML('beforeend', '<p class="nb prev"><b>Preview</b> of the settings on the admin page (not yet published). Students do not see this.</p>');
   if (CFG.site.notice) $('#notice').insertAdjacentHTML('beforeend', `<p class="nb">${AW.esc(CFG.site.notice)}</p>`);
   const PRODS = ['print', 'laser', 'map', 'kit'].filter(p => CFG[p === 'map' ? 'plan' : p].enabled);
@@ -15,14 +21,16 @@
   }
   st('Loading the ground, buildings, roads and water…');
   const DATA = await SiteData.load();
+  DATA.town = TOWN;
   const { MJ, X0, Y0, SZ } = DATA;
 
   // ---------------------------------------------------------------- state
   const pick = (all, allowed) => { const a = all.filter(v => allowed.map(Number).includes(+v)); return a.length ? a : all.slice(0, 1); };
   const GROUNDS = pick(SSMConfig.ALL.squares, CFG.squares);
   const SCALES = { print: pick(SSMConfig.ALL.printScales, CFG.print.scales), laser: pick(SSMConfig.ALL.laserScales, CFG.laser.scales), map: pick(SSMConfig.ALL.planScales, CFG.plan.scales), kit: [1] };
+  const KEY = TOWN.slug === 'sligo' ? 'ssm-state' : 'ssm-state-' + TOWN.slug;
   const S = { name: '', g: 100, cx: MJ.centre[0] - X0, cy: MJ.centre[1] - Y0, p: 'print', scale: { print: 500, laser: 500, map: 500, kit: 1 } };
-  try { const s = JSON.parse(localStorage.getItem('ssm-state') || '{}'); Object.assign(S, s, { scale: Object.assign(S.scale, s.scale || {}) }); } catch (e) { }
+  try { const s = JSON.parse(localStorage.getItem(KEY) || '{}'); Object.assign(S, s, { scale: Object.assign(S.scale, s.scale || {}) }); } catch (e) { }
   if (!GROUNDS.includes(+S.g)) S.g = GROUNDS.includes(+CFG.squareDefault) ? +CFG.squareDefault : GROUNDS[Math.floor(GROUNDS.length / 2)];
   if (!PRODS.includes(S.p)) S.p = PRODS[0];
   // hide what is switched off, and keep only the allowed choices in each list
@@ -58,10 +66,10 @@
   const FMT = f => CFG.plan.formats.includes(f);
   { const names = { pdf: TABLE ? 'PDF (plan, then the table of building heights)' : 'PDF', svg: 'SVG', dxf: 'a DXF for CAD (contours and footprints at their real levels, ITM metres)', csv: TABLE ? 'the heights table as CSV' : '', sitepack: 'a site pack for the Site Model Hub' };
     const l = SSMConfig.ALL.formats.filter(FMT).map(f => names[f]).filter(Boolean); const t = l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1] + '.' : (l[0] || '') + '.'; $('#planNote').textContent = t.charAt(0).toUpperCase() + t.slice(1); }
-  const save = () => { try { localStorage.setItem('ssm-state', JSON.stringify(S)); } catch (e) { } };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
   const sq = () => ({ x0: S.cx - S.g / 2, y0: S.cy - S.g / 2, g: S.g });
   const scale = () => S.scale[S.p];
-  const tag = () => { const n = (S.name || 'Sligo').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'Sligo'; const q = sq(); return `${n}_${Math.round(X0 + q.x0)}_${Math.round(Y0 + q.y0)}_1-${scale()}`; };
+  const tag = () => { const n = (S.name || TOWN.name).normalize('NFKD').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'site'; const q = sq(); return `${n}_${Math.round(X0 + q.x0)}_${Math.round(Y0 + q.y0)}_1-${scale()}`; };
 
   // ---------------------------------------------------------------- map
   const [cLon, cLat] = fromITM(...MJ.centre);
@@ -74,9 +82,9 @@
   await new Promise(r => map.on('load', r));
   map.addSource('osm', { type: 'raster', tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'], tileSize: 256, maxzoom: 19, attribution: '© OpenStreetMap contributors' });
   map.addLayer({ id: 'osm', type: 'raster', source: 'osm', layout: { visibility: 'none' } });
-  map.addSource('hs', { type: 'image', url: 'data/hillshade.png', coordinates: corners });
+  map.addSource('hs', { type: 'image', url: AW.BASE + 'hillshade.png', coordinates: corners });
   map.addLayer({ id: 'hs', type: 'raster', source: 'hs', paint: { 'raster-opacity': .9 } });
-  map.addSource('r', { type: 'geojson', data: 'data/roads.json' }); map.addLayer({ id: 'r', type: 'line', source: 'r', paint: { 'line-color': '#ffffff', 'line-opacity': .5, 'line-width': 1 } });
+  map.addSource('r', { type: 'geojson', data: AW.BASE + 'roads.json' }); map.addLayer({ id: 'r', type: 'line', source: 'r', paint: { 'line-color': '#ffffff', 'line-opacity': .5, 'line-width': 1 } });
   // footprints, converted to longitude/latitude here (the data are in local ITM metres)
   const ll = ([x, y]) => fromITM(X0 + x, Y0 + y).map(v => +v.toFixed(7));
   const fpGeo = { type: 'FeatureCollection', features: DATA.bld.map(b => ({ type: 'Feature', properties: { e: b.est ? 1 : 0 }, geometry: { type: 'MultiPolygon', coordinates: b.polys.map(p => p.map(r => r.map(ll))) } })) };
@@ -98,7 +106,25 @@
     const q = sq(), a = [[q.x0, q.y0], [q.x0 + q.g, q.y0], [q.x0 + q.g, q.y0 + q.g], [q.x0, q.y0 + q.g], [q.x0, q.y0]].map(([x, y]) => fromITM(X0 + x, Y0 + y));
     return { type: 'Feature', geometry: { type: 'Polygon', coordinates: [a] } };
   }
-  const clamp = () => { const h = S.g / 2; S.cx = Math.max(h, Math.min(SZ - h, S.cx)); S.cy = Math.max(h, Math.min(SZ - h, S.cy)); };
+  // the square stays in the data square and, for the towns (lidar only inside the model outline), inside MJ.limit
+  const LIM = MJ.limit || null;
+  const inLim = (x, y) => LIM.some(r => SiteData.inPoly([x, y], [r]));
+  function fits(cx, cy, g) {
+    if (!LIM) return true;
+    const h = g / 2, k = Math.max(2, Math.ceil(g / 10));
+    for (let i = 0; i <= k; i++) { const t = -h + g * i / k; if (!inLim(cx + t, cy - h) || !inLim(cx + t, cy + h) || !inLim(cx - h, cy + t) || !inLim(cx + h, cy + t)) return false; }
+    return true;
+  }
+  let lastOK = null;
+  const clamp = () => {
+    const h = S.g / 2; S.cx = Math.max(h, Math.min(SZ - h, S.cx)); S.cy = Math.max(h, Math.min(SZ - h, S.cy));
+    if (fits(S.cx, S.cy, S.g)) { lastOK = [S.cx, S.cy]; return; }
+    // slide towards the town centre until it fits (or the last good place, if it fits this size)
+    const tx = MJ.centre[0] - X0, ty = MJ.centre[1] - Y0;
+    if (lastOK && fits(lastOK[0], lastOK[1], S.g) && drag) { [S.cx, S.cy] = lastOK; return; }
+    for (let i = 1; i <= 40; i++) { const f = i / 40, x = S.cx + (tx - S.cx) * f, y = S.cy + (ty - S.cy) * f; if (fits(x, y, S.g)) { S.cx = x; S.cy = y; lastOK = [x, y]; return; } }
+    S.cx = tx; S.cy = ty;
+  };
   let siteTimer = 0;
   function showSq(fit) {
     clamp(); map.getSource('sq').setData(sqGeo());
@@ -351,7 +377,7 @@
     const o = Object.assign(base(), { interval: +$('#interval').value, buildings: $('#mB').checked, numbers: TABLE && $('#mB').checked && $('#mN').checked, roads: $('#mR').checked, water: $('#mW').checked, spots: CFG.plan.spots && $('#mS').checked });
     const m = Outputs.contourPlan(o);
     prog('Writing the DXF and the site pack…', .7); await new Promise(r => setTimeout(r, 30));
-    const dxf = Outputs.planDXF(o, m), pack = SiteData.sitePack(DATA, o.sq, o.name || 'Sligo site', m.list);
+    const dxf = Outputs.planDXF(o, m), pack = SiteData.sitePack(DATA, o.sq, o.name || TOWN.name + ' site', m.list);
     $('#dl').innerHTML = '';
     if (FMT('pdf')) link(o.tag + '_contours.pdf', m.pdf, 'PDF');
     if (FMT('svg')) link(o.tag + '_contours.svg', new Blob([m.svg], { type: 'image/svg+xml' }), 'SVG');

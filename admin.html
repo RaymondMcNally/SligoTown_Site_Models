@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Admin · Sligo Site Models</title>
+<title>Admin · Site Models</title>
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -45,7 +45,7 @@
 <body>
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="index.html"><b>Sligo Site Models</b><span>ATU Sligo · Department of Architecture</span></a>
+    <a class="brand" href="index.html"><b>Site Models</b><span>ATU Sligo · Department of Architecture</span></a>
     <nav aria-label="Pages"><a href="index.html">Make a site model</a><a href="guide.html">Guide and data</a><a href="admin.html" aria-current="page">Admin</a></nav>
   </div>
 </header>
@@ -64,6 +64,12 @@
         <textarea data-k="site.closedMessage"></textarea>
         <div class="sub-h">Notice at the top of the page (leave empty for none)</div>
         <textarea data-k="site.notice" placeholder="e.g. Hand in your 1:500 site model by Friday 12 December."></textarea>
+      </section>
+
+      <section class="card">
+        <h2>Towns</h2>
+        <p class="note">Towns students can choose on the start page. A town that is off is hidden there, and its page says it is not open.</p>
+        <div class="chips" id="townChips"></div>
       </section>
 
       <section class="card">
@@ -159,9 +165,10 @@
     </aside>
   </div>
 </main>
-<footer class="foot"><div class="wrap"><span>Students can't change these settings: they come from config.json in the repository.</span><span>Sligo Site Models · ATU Sligo</span></div></footer>
+<footer class="foot"><div class="wrap"><span>Students can't change these settings: they come from config.json in the repository.</span><span>Site Models · ATU Sligo</span></div></footer>
 <script src="js/common.js"></script>
 <script src="js/config.js"></script>
+<script src="js/towns.js"></script>
 <script src="js/admin.js"></script>
 </body>
 </html>

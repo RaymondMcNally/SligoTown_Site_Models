@@ -1,0 +1,1 @@
+{"origin": [546331.0, 800503.0], "size": 2816.0, "grids": {"dtm2m": {"n": 1409, "step": 2.0}}, "units": "Int16 centimetres, little-endian, row 0 = south, column 0 = west, nodes on the grid", "datum": "m OD (Malin Head)"}

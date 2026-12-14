@@ -1,12 +1,13 @@
-/* Sligo Site Models: the borough data and everything that depends only on the chosen square.
-   Local metres from the SW corner of the 4.1 km data square (ITM E 567100.1, N 833788.2), north up. */
+/* Site Models: one town's data and everything that depends only on the chosen square.
+   Local metres from the SW corner of the town's data square (origin in its model.json; Sligo: ITM E 567100.1, N 833788.2), north up. */
 (function (root) {
   'use strict';
   const { getJSON, terrain, toITM, fromITM } = AW;
 
   async function load() {
-    const [MJ, T, B, RDS, WAT] = await Promise.all([getJSON('data/model.json'), terrain('dtm2m'), getJSON('data/buildings.json'),
-      getJSON('data/model/roads.json'), getJSON('data/model/water.json')]);
+    const D0 = AW.BASE;
+    const [MJ, T, B, RDS, WAT] = await Promise.all([getJSON(D0 + 'model.json'), terrain('dtm2m'), getJSON(D0 + 'buildings.json'),
+      getJSON(D0 + 'model/roads.json'), getJSON(D0 + 'model/water.json')]);
     // one record per building, with its box and the point its number is written at
     const bld = B.items.map((it, i) => {
       const polys = it[8]; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
@@ -159,6 +160,7 @@
 
   // ---------------------------------------------------------------- site pack for the Site Model Hub
   function sitePack(DATA, sq, name, numberedList) {
+    const TW = DATA.town || { name: 'Sligo', credits: {} };
     const step = Math.max(0.5, Math.ceil(Math.sqrt(sq.g * sq.g / 2.2e6) * 10) / 10), n = Math.round(sq.g / step) + 1, Z = new Float32Array(n * n);
     const { lo } = groundRange(DATA, sq), off = Math.floor(lo) - 1;
     for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) { const z = DATA.D.sample(sq.x0 + c * step, sq.y0 + r * step); Z[r * n + c] = z === z ? z - off : NaN; }
@@ -167,17 +169,17 @@
     for (let k = 0; k < u.length; k++) { const v = Z[k]; u[k] = v === v ? Math.min(65535, Math.max(1, Math.round(v / scale) + 1)) : 0; }
     const u8 = new Uint8Array(u.buffer); let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
     const E0 = DATA.X0 + sq.x0, N0 = DATA.Y0 + sq.y0, [lon, lat] = fromITM(E0 + sq.g / 2, N0 + sq.g / 2);
-    const slug = String(name || 'sligo-site').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'sligo-site';
+    const slug = String(name || TW.name + ' site').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'site';
     const features = numberedList.map(b => {
       const ring = b.polys[0][0].map(([x, y]) => [+(Math.min(sq.g, Math.max(0, x - sq.x0))).toFixed(2), +(Math.min(sq.g, Math.max(0, y - sq.y0))).toFixed(2)]);
       return { id: 'b' + b.n, kind: 'building', name: `Building ${b.n}`, pts: ring, note: `${b.use}. Roof ${b.roof.toFixed(1)} m OD, ${b.h.toFixed(1)} m above the ground${b.est ? ' (estimated)' : ''}.` };
     });
     return {
-      format: 'sitekit-pack', version: 1, id: 'local-' + slug + '-' + Date.now().toString(36), name: name || 'Sligo site', place: 'Sligo', year: String(new Date().getFullYear()),
-      survey: 'Ground: 2006 Sligo survey and OPW 2011 lidar, Contains Irish Public Sector Data (OPW) licensed under CC BY 4.0. Buildings: Tailte Éireann.',
-      notes: `Made with Sligo Site Models. ${Math.round(sq.g)} m square, SW corner ITM E ${Math.round(E0)}, N ${Math.round(N0)}.`,
+      format: 'sitekit-pack', version: 1, id: 'local-' + slug + '-' + Date.now().toString(36), name: name || TW.name + ' site', place: TW.name, year: String(new Date().getFullYear()),
+      survey: `${TW.credits.ground} ${TW.credits.buildings}`,
+      notes: `Made with Site Models (ATU Sligo). ${Math.round(sq.g)} m square, SW corner ITM E ${Math.round(E0)}, N ${Math.round(N0)}.`,
       lat: +lat.toFixed(6), lon: +lon.toFixed(6), tz: 'Europe/Dublin', north: 0, levelOffset: off, contourInterval: 0, embed: '', focus: null, features,
-      source: { type: 'geotiff', epsg: 2157, origin: [+E0.toFixed(2), +N0.toFixed(2)], file: 'Sligo Site Models' },
+      source: { type: 'geotiff', epsg: 2157, origin: [+E0.toFixed(2), +N0.toFixed(2)], file: 'Site Models · ' + TW.name },
       geo: { epsg: 2157, origin: [+E0.toFixed(2), +N0.toFixed(2)], note: 'Survey south-west corner in ITM.' },
       grid: { w: n, h: n, step, scale, enc: 'u16-b64', data: btoa(s) }, created: new Date().toISOString()
     };
