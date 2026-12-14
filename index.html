@@ -10,6 +10,20 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/splash.css">
+<script>
+/* Splash gate: runs before paint so the start page never flashes first. Plays once per browser session;
+   add ?intro to the address to replay it. See js/splash.js. */
+(function () {
+  var d = document.documentElement, f = /[?&]intro\b/.test(location.search), seen = false;
+  try { seen = sessionStorage.getItem('ssm-intro') === '1'; } catch (e) { }
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (f || (!seen && !reduce)) {
+    d.classList.add('intro-pending');
+    setTimeout(function () { if (!window.__introStarted) d.classList.remove('intro-pending'); }, 4000);   // safety net
+  }
+})();
+</script>
 <style>
   .towns { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 22px; margin: 26px 0 60px }
   .town { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; text-decoration: none; color: var(--ink); display: flex; flex-direction: column; transition: border-color .15s, transform .15s }
@@ -49,10 +63,11 @@
   <div id="notice"></div>
   <div class="towns" id="towns" aria-live="polite"><p class="dim">Loading the towns…</p></div>
 </main>
-<footer class="foot"><div class="wrap"><span>The towns are the 1:2500 models of <i>As Water Arrives</i> (A-IARG 2027, ATU Sligo). Ground: OPW 2011 lidar and, for Sligo, the 2006 Sligo survey (Irish Public Sector Data, CC BY 4.0). Buildings: Tailte Éireann (Sligo) and OpenStreetMap (the other towns). Roads and water: © OpenStreetMap contributors (ODbL).</span><span>Created by R McNally · ATU Sligo</span></div></footer>
+<footer class="foot"><div class="wrap"><span>The towns are the 1:2500 models of <i>As Water Arrives</i> (A-IARG 2027, ATU Sligo). Ground: OPW 2011 lidar and, for Sligo, the 2006 Sligo survey (Irish Public Sector Data, CC BY 4.0). Buildings: Tailte Éireann (Sligo) and OpenStreetMap (the other towns). Roads and water: © OpenStreetMap contributors (ODbL). County boundary: Tailte Éireann / OSi National Statutory Boundaries (CC BY 4.0).</span><span>Created by R McNally · ATU Sligo</span></div></footer>
 <script src="js/common.js"></script>
 <script src="js/config.js"></script>
 <script src="js/towns.js"></script>
+<script src="js/splash.js"></script>
 <script>
 (async function () {
   'use strict';

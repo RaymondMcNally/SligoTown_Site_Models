@@ -21,7 +21,7 @@ then add an entry to `data/towns.json` (copy one of the lidar towns) and run `py
 
 | Page | What it does |
 |---|---|
-| `index.html` | **Choose your town.** A card per town with its relief, buildings and model area. |
+| `index.html` | **Choose your town.** A card per town with its relief, buildings and model area. On the first visit of a browser session a splash plays first: a laser cuts the County Sligo outline and engraves a circle and name for each town; once drawn, clicking a town opens it (`js/splash.js`, `css/splash.css`, drawing in `data/county.json` from `tools/make_county.py`; replay with `index.html?intro`). |
 | `make.html?town=<slug>` | **Make a site model.** A map of the town (relief or OpenStreetMap streets) with a square that students drag onto their site (40–500 m). Under the map is a 3D view of the square, with the ground and the buildings at their heights. Students can click a building for its number and heights. Then they choose an output and a scale. |
 | `admin.html` | Staff page: switch tools and choices on or off for students (see below) |
 | `guide.html` | How to use it, sizes at each scale, what each file is, the heights table and the data sources |
