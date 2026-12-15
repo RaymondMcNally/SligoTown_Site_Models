@@ -27,7 +27,9 @@
     // 3D site kit (beta): off unless switched on in the admin page
     kit: { enabled: false, massing: false },
     // towns (slugs from data/towns.json) that students cannot choose
-    townsOff: []
+    townsOff: [],
+    // 2015 flood photographs: off until the photos are hosted and the Council has agreed
+    flood: { enabled: false, photoBase: 'flood-photos/', credit: '© Sligo County Council', photographer: '' }
   };
   const clone = o => JSON.parse(JSON.stringify(o));
   // defaults, overwritten key by key by what is in the file (objects merged, arrays and values replaced)

@@ -132,6 +132,7 @@
     $('#where').textContent = `${S.g} m square · SW corner ITM E ${fmtN(X0 + q.x0)} N ${fmtN(Y0 + q.y0)}`;
     if (fit) { const c = sqGeo().geometry.coordinates[0]; map.fitBounds([c[0], c[2]], { padding: 80, duration: 500, maxZoom: 18 }); }
     summary(); clearTimeout(siteTimer); siteTimer = setTimeout(() => siteView(), 250);
+    (window.SSM && window.SSM.onSquare || []).forEach(f => { try { f(q); } catch (e) { console.error(e); } });
     $('#dl').innerHTML = '';
   }
   let drag = null;
@@ -232,7 +233,7 @@
   (function loop() {
     const w = cv.clientWidth, h = cv.clientHeight;
     if (cv.width !== Math.round(w * devicePixelRatio) || cv.height !== Math.round(h * devicePixelRatio)) { R.setPixelRatio(devicePixelRatio); R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
-    ctl.update(); R.render(scene, cam); requestAnimationFrame(loop);
+    if (view !== 'flood') ctl.update(); R.render(scene, cam); requestAnimationFrame(loop);
   })();
   let framedFor = '';
   function frame(sx, sy, sz, key) {
@@ -324,9 +325,12 @@
   function setView(v) {
     view = v; document.querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
     const svg = v === 'out' && outGroup === 'svg';
-    $('#vSvg').hidden = !svg; $('#vCtl').hidden = v !== 'site'; $('#vPick').hidden = true; $('#vTag').hidden = svg;
+    $('#vSvg').hidden = !svg; $('#vCtl').hidden = v !== 'site'; $('#vPick').hidden = true; $('#vTag').hidden = svg || v === 'flood';
+    document.querySelectorAll('.stage .flood-only').forEach(el => { el.hidden = v !== 'flood'; });
+    if (v !== 'flood' && window.SSM && window.SSM.leaveFlood) window.SSM.leaveFlood();
     if (siteGroup) siteGroup.visible = v === 'site';
     if (outGroup && outGroup !== 'svg') outGroup.visible = v === 'out';
+    if (v === 'flood') { $('#vHint').textContent = 'The view from the plane on 10 December 2015: slide between the photo and today\'s model.'; return; }
     $('#vHint').textContent = v === 'site' ? 'Drag to turn, scroll to zoom. Click a building for its height.' : svg ? 'The first sheet or page of your download.' : 'What will be printed: drag to turn, scroll to zoom.';
     if (v === 'site') { framedFor = ''; const q = sq(), { lo, hi } = SiteData.groundRange(DATA, q); frame(q.g, q.g, (hi - lo) * +$('#vVex').value); }
     else if (outGroup && outGroup !== 'svg') { const b = new THREE.Box3().setFromObject(outGroup), s = b.getSize(new THREE.Vector3()); frame(s.x, s.y, s.z); }
@@ -415,5 +419,6 @@
 
   showSq(true);
   st('Drag the square onto your site, choose what to make and the scale, then Make it.');
-  window.SSM = { S, DATA, CFG, sq, showSq, summary, setView };            // for testing
+  window.SSM = Object.assign(window.SSM || {}, { S, DATA, CFG, TOWN, X0, Y0, sq, showSq, summary, setView, map, scene, cam, ctl, R, frame, onSquare: (window.SSM && window.SSM.onSquare) || [] });
+  document.dispatchEvent(new CustomEvent('ssm-ready'));
 })().catch(e => { console.error(e); const s = document.getElementById('status'); if (s) { s.textContent = 'The page could not start: ' + e.message; s.classList.add('err'); } });
