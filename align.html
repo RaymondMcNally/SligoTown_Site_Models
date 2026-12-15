@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Align flood photos · Site Models · ATU Sligo Architecture</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<style>
+  :root { --deep:#17212b; --deep-2:#1f2c38; --deep-3:#2a3a48; --ink:#f2f0eb; --muted:#9aa7b2; --line:#33475a; --accent:#e08a5c; --cyan:#22e0ff; --gold:#ffd65a; --ok:#58c48a; --warn:#f0b35a;
+    --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace; --sans:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif }
+  * { box-sizing:border-box } [hidden] { display:none !important }
+  html,body { margin:0; height:100%; background:var(--deep); color:var(--ink); font:14px/1.4 var(--sans) }
+  button,select,input { font:inherit; color:inherit }
+  button { background:var(--deep-3); border:1px solid var(--line); border-radius:4px; padding:5px 10px; cursor:pointer }
+  button:hover { border-color:var(--accent) } button.primary { background:var(--accent); border-color:var(--accent); color:var(--deep); font-weight:600 }
+  button[aria-pressed=true] { background:var(--accent); color:var(--deep); border-color:var(--accent) }
+  select { background:var(--deep-3); border:1px solid var(--line); border-radius:4px; padding:4px 6px }
+  .app { display:grid; grid-template-columns:250px 1fr; grid-template-rows:auto 1fr auto; height:100vh }
+  header { grid-column:1/-1; display:flex; align-items:center; gap:14px; padding:8px 14px; border-bottom:1px solid var(--line) }
+  header b { font-weight:600 } header .sp { flex:1 } header .dim { color:var(--muted); font-size:13px }
+  aside { grid-row:2/4; border-right:1px solid var(--line); display:flex; flex-direction:column; min-height:0 }
+  aside .top { padding:10px; display:grid; gap:8px; border-bottom:1px solid var(--line) }
+  aside label.f { display:block; font-size:12px; color:var(--muted) }
+  #list { overflow:auto; flex:1 }
+  #list button { display:grid; grid-template-columns:12px 1fr auto; gap:8px; align-items:center; width:100%; text-align:left; border:0; border-bottom:1px solid #22313e; border-radius:0; background:none; padding:6px 10px; font-family:var(--mono); font-size:12.5px }
+  #list button:hover { background:var(--deep-2) } #list button[aria-current=true] { background:var(--deep-3); outline:1px solid var(--accent) }
+  #list button.nofile { opacity:.45 }
+  .dot { width:10px; height:10px; border-radius:50% ; background:#55636f } .dot.fitted { background:var(--ok) } .dot.approximate { background:var(--warn) } .dot.hand { background:var(--cyan) }
+  #list small { color:var(--muted) }
+  main { display:grid; grid-template-columns:1.45fr 1fr; min-height:0 }
+  #photoWrap { position:relative; overflow:hidden; background:#0d141a; cursor:crosshair; border-right:1px solid var(--line) }
+  #cv { position:absolute; inset:0; width:100%; height:100% }
+  #photoWrap .hint { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); text-align:center; color:var(--muted); max-width:380px }
+  #map { position:relative; min-height:0 }
+  .badge { position:absolute; z-index:3; top:8px; left:8px; background:rgba(23,33,43,.85); border:1px solid var(--line); border-radius:4px; padding:4px 8px; font:12px var(--mono) }
+  #mapBadge { left:auto; right:8px }
+  footer { grid-column:2; border-top:1px solid var(--line); padding:8px 12px; display:grid; grid-template-columns:minmax(300px,1.3fr) 1fr; gap:16px; max-height:36vh; overflow:auto }
+  table { border-collapse:collapse; width:100%; font:12.5px var(--mono) }
+  th,td { padding:3px 6px; border-bottom:1px solid #22313e; text-align:left } th { color:var(--muted); font-weight:500 }
+  tr.cur td { background:var(--deep-3) } td.bad { color:#ff8a7a } td.okk { color:var(--ok) }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:6px }
+  .sl { display:grid; grid-template-columns:70px 1fr 64px; gap:8px; align-items:center; font-size:12.5px; margin:3px 0 }
+  .sl input[type=range] { width:100% } .sl output { font-family:var(--mono); text-align:right }
+  .msg { color:var(--muted); font-size:12.5px } .msg b { color:var(--ink) }
+  .pin { width:22px; height:22px; border-radius:50%; background:var(--accent); color:var(--deep); font:600 12px/22px var(--mono); text-align:center; border:2px solid #fff; box-shadow:0 1px 4px #0008; cursor:grab }
+  .pin.cur { background:var(--cyan) }
+  .cam { width:14px; height:14px; border-radius:50%; background:#fff; border:3px solid var(--accent) }
+  button.primary kbd, button[aria-pressed=true] kbd { background:rgba(23,33,43,.15); border-color:rgba(23,33,43,.4); color:var(--deep) }
+  kbd { font:11px var(--mono); border:1px solid var(--line); border-radius:3px; padding:0 4px; background:var(--deep-2) }
+  dialog { background:var(--deep-2); color:var(--ink); border:1px solid var(--line); border-radius:6px; max-width:560px }
+  dialog h2 { margin:0 0 8px; font-size:18px } dialog li { margin:4px 0 }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <b>Align flood photos</b><span class="dim">10 December 2015 · © Sligo County Council</span>
+    <span class="sp"></span>
+    <button id="help" type="button">How it works</button>
+    <button id="exportBtn" type="button" class="primary">Export poses</button>
+    <label style="cursor:pointer"><button type="button" onclick="this.nextElementSibling.click()">Import</button><input id="importIn" type="file" accept=".json,application/json" hidden></label>
+  </header>
+  <aside>
+    <div class="top">
+      <label><span class="f">Town data</span><select id="town"></select></label>
+      <label style="display:flex;gap:6px;align-items:center;font-size:13px"><input id="allPhotos" type="checkbox"> Show all 301 photos</label>
+      <label class="f">Photo folder (stays on this computer)
+        <button id="pick" type="button" style="width:100%;margin-top:4px">Choose the photo folder…</button>
+        <input id="folderIn" type="file" webkitdirectory multiple hidden><input id="filesIn" type="file" accept="image/jpeg" multiple hidden></label>
+      <span class="msg" id="folderMsg">No photos loaded yet.</span>
+    </div>
+    <div id="list" role="list"></div>
+  </aside>
+  <main>
+    <div id="photoWrap"><canvas id="cv"></canvas><div class="badge" id="photoBadge">Photo</div>
+      <div class="hint" id="hint">Choose the folder with the flood photos (the stamped copies or the originals), then pick a photo on the left.</div></div>
+    <div id="map"><div class="badge" id="mapBadge">Map</div></div>
+  </main>
+  <footer>
+    <div>
+      <div class="row">
+        <button id="addPair" type="button" title="A">New point <kbd>A</kbd></button>
+        <button id="delPair" type="button" title="Delete">Remove point <kbd>Del</kbd></button>
+        <label style="display:flex;gap:5px;align-items:center;font-size:13px" title="R: the map point is on a roof (uses the building's roof level)"><input id="roof" type="checkbox"> On a roof <kbd>R</kbd></label>
+        <span class="sp" style="flex:1"></span>
+        <button id="solve" type="button">Solve</button>
+        <button id="resetPose" type="button">Reset</button>
+        <button id="savePose" type="button" class="primary">Save pose <kbd>S</kbd></button>
+      </div>
+      <table><thead><tr><th>#</th><th>Photo (px)</th><th>Map (ITM E, N, level)</th><th>Error</th></tr></thead><tbody id="pairs"></tbody></table>
+      <p class="msg" id="solveMsg">Click a feature in the photo, then the same feature on the map. Four or more points, spread across the photo, give a good fit.</p>
+    </div>
+    <div>
+      <div class="row">
+        <button id="ovBtn" type="button" aria-pressed="true" title="O">Model overlay <kbd>O</kbd></button>
+        <label style="font-size:12.5px">opacity <input id="ovOp" type="range" min="0.2" max="1" step="0.05" value="0.75" style="vertical-align:middle;width:90px"></label>
+        <button id="osmBtn" type="button" aria-pressed="true">Street map</button>
+      </div>
+      <div class="sl"><span>Heading</span><input id="sH" type="range" min="0" max="360" step="0.05"><output id="oH"></output></div>
+      <div class="sl"><span>Tilt</span><input id="sT" type="range" min="3" max="89" step="0.05"><output id="oT"></output></div>
+      <div class="sl"><span>Roll</span><input id="sR" type="range" min="-30" max="30" step="0.05"><output id="oR"></output></div>
+      <div class="sl"><span>Focal</span><input id="sF" type="range" min="15" max="250" step="0.1"><output id="oF"></output></div>
+      <div class="sl"><span>Height</span><input id="sZ" type="range" min="100" max="900" step="1"><output id="oZ"></output></div>
+      <p class="msg" id="poseMsg"></p>
+    </div>
+  </footer>
+</div>
+<dialog id="helpDlg">
+  <h2>Aligning a photo</h2>
+  <ol>
+    <li><b>Choose the photo folder.</b> The photos are read on this computer only; nothing is uploaded.</li>
+    <li><b>Pick a photo</b> on the left. Green: fitted automatically. Amber: approximate. Cyan: aligned by hand. Grey: not yet.</li>
+    <li><b>Match points.</b> Click a feature in the photo (a bridge end, a building corner, a quay edge), then the same feature on the map. Repeat. Tick <i>On a roof</i> before the map click if the photo point is on a roof (corner of a roof, top of a tower); it then uses that building's roof level.</li>
+    <li>The camera is solved after every point and the model is drawn over the photo: water in cyan, roofs in yellow. When they sit on the photo, the pose is right. Four or five well-spread points are enough; the error column shows each point's miss in pixels.</li>
+    <li>Fine-tune with the sliders if you like, then <b>Save pose</b> (<kbd>S</kbd>). Saved poses stay in this browser.</li>
+    <li><b>Export poses</b> to a file when you are done, and send it on; <b>Import</b> carries on from a file on another computer.</li>
+  </ol>
+  <p class="msg">Photo: scroll to zoom, drag to pan, drag a numbered point to move it. Map points can be dragged too. <kbd>A</kbd> new point, <kbd>Del</kbd> remove the selected point, <kbd>O</kbd> overlay, <kbd>R</kbd> roof, <kbd>S</kbd> save, <kbd>[</kbd> <kbd>]</kbd> previous / next photo.</p>
+  <form method="dialog"><button class="primary">Close</button></form>
+</dialog>
+<script src="vendor/maplibre-gl.js"></script>
+<script src="js/common.js"></script>
+<script src="js/align.js"></script>
+</body>
+</html>
