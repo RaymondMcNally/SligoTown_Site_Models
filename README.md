@@ -118,3 +118,7 @@ Static files, no build step. GitHub Pages works: Settings › Pages › Deploy f
 Ground: 2006 Sligo survey DTM with gaps filled from the OPW 2011 lidar; the other towns OPW 2011 lidar (Contains Irish Public Sector Data (GSI & OPW) licensed under CC BY 4.0). Buildings and heights: Tailte Éireann (Sligo); OpenStreetMap footprints with lidar heights (other towns). Model extents of the towns: MyPlan generalised zoning plus 500 m. Roads and water: © OpenStreetMap contributors (ODbL). Libraries: MapLibre GL, three.js, manifold-3d, JSZip, jsPDF (licences in `vendor/`).
 
 Created by R McNally, ATU Sligo Department of Architecture.
+
+## Sections (sections.html?town=slug)
+
+Cut a section through a town along any line, after the Gleniff Mill sections page. Drag A and B (or the line) on the plan; the 3D view cuts the lidar ground (solid in the cut), the buildings (cut grey, others behind as blocks to *Show behind the cut*), and today's water, with an optional flat water level and a height factor. The section drawing (SVG/PDF, 1:200–1:2500, A4–A0) carries levels in m OD, cut building heights, street names, spot levels and a scale bar. *Open big-screen window* opens `sections.html?town=slug&display`, which follows the page through the BroadcastChannel `ssm-sections-<slug>`. The line starts through the square chosen on the make page, if there is one.

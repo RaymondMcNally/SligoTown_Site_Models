@@ -1,0 +1,53 @@
+/* Sections page (sections.html?town=…), after the Gleniff Mill sections page */
+.sx-head { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 28px; align-items: end }
+.sx-spec { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 18px; margin: 0; padding: 14px 16px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r) }
+.sx-spec dt { font: 500 11px var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2) }
+.sx-spec dd { margin: 2px 0 0; font: 500 14px var(--f-mono) }
+.sx-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 18px; align-items: start; margin-top: 18px }
+.sx-left { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0 }
+.sx-view { position: relative; background: var(--deep); border: 1px solid var(--line); border-radius: var(--r); aspect-ratio: 16 / 10; touch-action: none; overflow: hidden }
+.sx-view canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block }
+.sx-tools { position: absolute; top: 10px; left: 10px; display: flex; border: 1px solid #ffffff33; border-radius: 4px; overflow: hidden }
+.sx-tools button { background: #17212bcc; color: #d7dde2; border: 0; padding: 6px 12px; font: 500 12px var(--f-mono); letter-spacing: .05em; text-transform: uppercase; cursor: pointer }
+.sx-tools button + button { border-left: 1px solid #ffffff22 }
+.sx-tools button[aria-pressed="true"] { background: var(--foam); color: var(--deep) }
+.sx-load { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); color: #d7dde2; font: 13px var(--f-mono); pointer-events: none; transition: opacity .4s; text-align: center; max-width: 80% }
+.sx-load.done { opacity: 0 } .sx-load.err { color: #ffd2c4; opacity: 1 }
+.sx-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
+.sx-tip { font: 12px var(--f-mono); color: var(--ink-2) }
+.sx-panel { display: flex; flex-direction: column; gap: 14px; min-width: 0 }
+.sx-group { background: var(--paper); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; display: flex; flex-direction: column; gap: 8px }
+.sx-group h3 { margin: 0; font: 600 13px var(--f-body); letter-spacing: .06em; text-transform: uppercase }
+.sx-group .small { margin: 0 }
+.sx-map { height: 300px; border: 1px solid var(--line); border-radius: 3px }
+.sx-pin { width: 24px; height: 24px; border-radius: 50%; background: #e5533d; color: #fff; font: 600 12px var(--f-mono); display: grid; place-items: center; border: 2px solid #fff; box-shadow: 0 1px 4px #0006; cursor: grab }
+.sx-f { font: 12px var(--f-mono); color: var(--ink-2); margin-top: 4px }
+.sx-f span { color: var(--ink) }
+.sx-group input[type=range] { width: 100%; accent-color: var(--lichen) }
+.sx-group select, .sx-dl select { font: 500 13px var(--f-mono); background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: 3px; padding: 5px 8px }
+.sx-c { display: flex; gap: 8px; align-items: center; font-size: 14px }
+.sx-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
+.sx-row input[type=range] { flex: 1; min-width: 120px }
+.sx-row output { font: 500 13px var(--f-mono); min-width: 80px }
+.btn.sm { padding: 5px 10px; font-size: 13px }
+.sx-drawsec { margin-top: 40px }
+.sx-dhead { display: flex; justify-content: space-between; align-items: end; gap: 20px; flex-wrap: wrap; margin-bottom: 12px }
+.sx-dhead h2 { margin: 0 } .sx-dhead p { max-width: 520px; margin: 0 }
+.sx-draw { border: 1px solid var(--line); background: #fff; overflow-x: auto; min-height: 120px }
+.sx-draw svg { display: block; max-width: none }
+.sx-dl { margin-top: 10px }
+.sx-how { margin: 40px auto 60px } .sx-how ol { padding-left: 20px; max-width: 780px } .sx-how li { margin-bottom: 8px }
+kbd { font: 12px var(--f-mono); border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; background: var(--foam) }
+@media (max-width: 900px) { .sx-grid, .sx-head { grid-template-columns: 1fr } .sx-left { position: static } }
+
+.sx-cap, .sx-hint { display: none }
+/* sections.html?town=…&display: the big-screen window */
+html.sx-display, html.sx-display body { background: var(--deep); height: 100%; overflow: hidden; margin: 0 }
+html.sx-display header, html.sx-display footer, html.sx-display .sx-head, html.sx-display #drawing, html.sx-display .sx-how,
+html.sx-display .sx-panel, html.sx-display .sx-bar, html.sx-display .sx-tools, html.sx-display #notice { display: none !important }
+html.sx-display #cut, html.sx-display .sx-grid, html.sx-display .sx-left { display: block; margin: 0; padding: 0; max-width: none; position: static }
+html.sx-display .sx-view { position: fixed; inset: 0; aspect-ratio: auto; border: 0; border-radius: 0; cursor: grab }
+html.sx-display .sx-cap { display: flex; flex-direction: column; gap: .3vw; position: absolute; left: 2.2vw; bottom: 2vw; color: var(--foam); font: 500 clamp(14px, 1.35vw, 30px) var(--f-mono); text-shadow: 0 1px 6px #000c; pointer-events: none }
+html.sx-display .sx-cap b { font: 600 clamp(22px, 2.6vw, 60px) var(--f-head) }
+html.sx-display .sx-hint { display: block; position: absolute; right: 2vw; bottom: 2vw; margin: 0; color: #889; font: 12px var(--f-mono); transition: opacity .6s }
+html.sx-display .sx-hint.quiet { opacity: 0 }

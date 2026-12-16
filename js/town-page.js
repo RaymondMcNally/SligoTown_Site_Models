@@ -7,5 +7,6 @@
   document.querySelectorAll('[data-town-name]').forEach(e => { e.textContent = t.name; });
   document.querySelectorAll('[data-town-area]').forEach(e => { e.textContent = t.slug === 'sligo' ? 'the old Sligo borough' : `the ${t.name} model area`; });
   document.querySelectorAll('[data-town-href]').forEach(e => { e.href = 'make.html?town=' + t.slug; });
+  document.querySelectorAll('[data-town-sections]').forEach(e => { e.href = 'sections.html?town=' + t.slug; });
   document.querySelectorAll('[data-town-credits]').forEach(e => { e.textContent = [t.credits.ground, t.credits.buildings, t.credits.roads].join(' '); });
 })();

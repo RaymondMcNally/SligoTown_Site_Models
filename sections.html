@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sections · Site Models · ATU Sligo Architecture</title>
+<meta name="description" content="Cut a section through a Sligo town in any direction: the lidar ground drawn solid, buildings cut and in elevation behind, water and a flood level, as a 3D view and a section drawing to scale (PDF or SVG).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/tool.css">
+<link rel="stylesheet" href="css/sections.css">
+<script>
+/* sections.html?town=…&display is the big-screen window: the 3D view only, full screen with F. */
+if (/[?&]display\b/.test(location.search)) document.documentElement.classList.add('sx-display');
+</script>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html"><b>Site Models</b><span>ATU Sligo · Department of Architecture</span></a>
+    <nav aria-label="Pages"><a href="index.html">Towns</a><a href="#" data-town-href>Make a site model</a><a href="#" aria-current="page" data-town-sections>Sections</a><a href="guide.html">Guide and data</a></nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap mk-head sx-head">
+    <div>
+      <div class="eyebrow"><a href="index.html" class="back">← Towns</a> · <span data-town-name>…</span> · Sections</div>
+      <h1>Cut <em><span data-town-name>the town</span></em>.</h1>
+      <p class="lede">Draw a line across the map and the town is cut along it, in any direction: the lidar ground drawn solid, buildings cut where the line crosses them and seen in elevation behind, with the river and a flood level of your choosing. Download the section to scale to draw over.</p>
+    </div>
+    <dl class="sx-spec">
+      <div><dt>Section line</dt><dd id="specLen">—</dd></div>
+      <div><dt>Looking</dt><dd id="specLook">—</dd></div>
+      <div><dt>Ground at the cut</dt><dd id="specLev">—</dd></div>
+      <div><dt>Buildings cut</dt><dd id="specCut">—</dd></div>
+      <div><dt>Drawing</dt><dd id="specScale">1:500</dd></div>
+    </dl>
+  </div>
+  <div class="wrap" id="notice"></div>
+
+  <section class="wrap sx-grid" id="cut">
+    <div class="sx-left">
+      <div class="sx-view" id="view">
+        <canvas id="gl" aria-label="3D view of the town, cut along the section line"></canvas>
+        <div class="sx-load" id="load"><span id="loadTxt">Loading the ground and buildings…</span></div>
+        <div class="sx-cap" id="sxCap"></div>
+        <p class="sx-hint" id="sxHint">Big screen · click, then press F for full screen · R reframes the view</p>
+        <div class="sx-tools">
+          <button type="button" data-cam="section" aria-pressed="true">Section</button>
+          <button type="button" data-cam="orbit" aria-pressed="false">3D</button>
+          <button type="button" data-cam="plan" aria-pressed="false">Plan</button>
+        </div>
+      </div>
+      <div class="sx-bar">
+        <button type="button" class="btn" id="flip">Look the other way</button>
+        <button type="button" class="btn" id="dlView">Download this view (PNG)</button>
+        <span class="sx-tip" id="hint">Drag to orbit · scroll to zoom · right-drag to pan</span>
+      </div>
+    </div>
+    <div class="sx-panel">
+      <div class="sx-group">
+        <h3>Section line</h3>
+        <div class="sx-map" id="map"></div>
+        <p class="small">Drag <b>A</b> and <b>B</b>, or drag the line itself to move it. The shaded band is what you see behind the cut; the arrows show which way you are looking. Hold <kbd>Shift</kbd> to keep the line to 15° steps. Double-click the map to centre the line there.</p>
+        <div class="sx-row"><button type="button" class="btn sm" id="toSite">Through my site</button><button type="button" class="btn sm" id="turn">Turn 90°</button><span class="sx-tip" id="siteTip"></span></div>
+      </div>
+      <div class="sx-group">
+        <h3>Cut</h3>
+        <label class="sx-f" for="depth">Show behind the cut · <span id="oDepth">—</span></label><input type="range" id="depth" min="0" max="12" step="1" value="6">
+        <label class="sx-f" for="above">Hide above · <span id="oAbove">nothing hidden</span></label><input type="range" id="above" min="0" max="100" step="1" value="100">
+        <label class="sx-f" for="vex">Height · <span id="oVex">true</span></label><select id="vex"><option value="1">true (×1)</option><option value="2">×2</option><option value="3">×3</option><option value="5">×5</option></select>
+        <label class="sx-c"><input type="checkbox" id="cPoche" checked> Ground in the cut, drawn solid</label>
+        <label class="sx-c"><input type="checkbox" id="cBld" checked> Buildings</label>
+        <label class="sx-c"><input type="checkbox" id="cWater" checked> River, lakes and sea (normal level)</label>
+      </div>
+      <div class="sx-group">
+        <h3>Water level</h3>
+        <label class="sx-c"><input type="checkbox" id="cFlood"> Show a water level of</label>
+        <div class="sx-row"><input type="range" id="flood" min="0" max="20" step="0.1" value="4"><output id="oFlood">4.0 m OD</output></div>
+        <p class="small" id="floodNote">A flat water level across the section, in metres above Ordnance Datum (Malin Head). Ground below it is shaded; it does not model how water actually flows.</p>
+      </div>
+      <div class="sx-group">
+        <h3>Big screen</h3>
+        <div class="sx-row"><button type="button" class="btn sm" id="openBig">Open big-screen window</button><span class="sx-tip" id="bigLink">No big screen yet</span></div>
+        <p class="small">Drag the window onto the large monitor, click it and press <kbd>F</kbd>. It follows every move of the line here.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap sx-drawsec" id="drawing">
+    <div class="sx-dhead"><div><div class="eyebrow">Section drawing</div><h2>The town along the line</h2></div>
+      <p class="small" id="drawNote">The ground, the buildings cut and behind, and the water along your line, drawn to scale with levels, ready to print and draw over.</p></div>
+    <div class="sx-draw" id="draw"></div>
+    <div class="sx-row sx-dl">
+      <select id="dScale" aria-label="Drawing scale"><option value="200">1:200</option><option value="500" selected>1:500</option><option value="1000">1:1000</option><option value="1250">1:1250</option><option value="2500">1:2500</option></select>
+      <label class="sx-c"><input type="checkbox" id="dBeyond" checked> Elevations behind</label>
+      <label class="sx-c"><input type="checkbox" id="dNums" checked> Heights of cut buildings</label>
+      <button type="button" class="btn primary" id="dlPdf">Download section (PDF)</button>
+      <button type="button" class="btn" id="dlSvg">Download section (SVG)</button>
+      <span class="sx-tip" id="paper">—</span>
+    </div>
+  </section>
+
+  <section class="wrap sx-how">
+    <div class="eyebrow">How it works</div>
+    <ol>
+      <li><b>Ground.</b> The same lidar ground as the site models (2 m grid; for Sligo, the 2006 survey with lidar). In the cut it is drawn solid, down to a datum below the lowest point.</li>
+      <li><b>Buildings.</b> Where the line crosses a building it is cut and drawn grey, from the ground to its roof level. Buildings behind the cut, as far as <i>Show behind the cut</i>, are drawn in elevation as simple blocks: footprint and roof height only, no pitches, windows or chimneys. Buildings marked <i>estimated</i> in the height tables are paler in 3D.</li>
+      <li><b>Water.</b> River, lakes and sea are drawn at their normal levels from the town model. The water level line is a flat level you choose, to see what lies below it; it is not a flood model.</li>
+      <li><b>Levels.</b> Metres above Ordnance Datum (Malin Head), the same as every other page. With <i>Height</i> above ×1 the drawing is stretched vertically and says so in its title.</li>
+    </ol>
+  </section>
+</main>
+
+<footer class="foot"><div class="wrap"><span data-town-credits></span><span>Created by R McNally · ATU Sligo</span></div></footer>
+
+<script src="vendor/maplibre-gl.js"></script>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script src="vendor/jspdf.umd.min.js"></script>
+<script src="js/common.js"></script>
+<script src="js/towns.js"></script>
+<script src="js/town-page.js"></script>
+<script src="js/config.js"></script>
+<script src="js/site-data.js"></script>
+<script src="js/sections.js"></script>
+</body>
+</html>
